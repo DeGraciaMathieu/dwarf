@@ -2,74 +2,84 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171d1c">
     <title>Dwarf</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="embark" class="embark-overlay"></div>
+    <header class="masthead"><div class="brand">DWARF<span>CHRONIQUES DE LA MONTAGNE</span></div><span class="edition">Une colonie. Mille histoires.</span></header>
     <main>
-        <nav id="toolbar">
-            <div class="tool-group">
-                <h3>Désigner</h3>
-                <button data-tool="designate" class="active">⛏ Creuser / Couper</button>
-                <button data-tool="fishing">🎣 Pêche</button>
-                <button data-tool="demolish">🚫 Démolir</button>
-                <button data-priority="urgent">⚡ Urgent</button>
-            </div>
-            <div class="tool-group">
-                <h3>Zones</h3>
-                <button data-tool="stockpile">▦ Stockage</button>
-                <button data-tool="stockpile:food">🍞 Nourriture</button>
-                <button data-tool="stockpile:materials">🪵 Matériaux</button>
-                <button data-tool="stockpile:pantry">🍯 Garde-manger</button>
-                <button data-tool="farm">♠ Champ</button>
-                <button data-tool="grave">⚰ Tombe</button>
-                <button data-tool="infirmary">✚ Infirmerie</button>
-                <button data-tool="bedroom">🛏 Chambre</button>
-            </div>
-            <div class="tool-group">
-                <h3>Bâtir</h3>
-                <button data-tool="build">🧱 Mur</button>
-                <button data-tool="craft:workshop">⚒ Atelier</button>
-                <button data-tool="craft:brewery">🏺 Brasserie</button>
-                <button data-tool="craft:kitchen">🍳 Cuisine</button>
-                <button data-tool="craft:masonry">🗿 Atelier de taille</button>
-                <button data-tool="craft:forge">🔥 Forge</button>
-                <button data-tool="craft:bed">🛏 Lit</button>
-                <button data-tool="craft:stoneBed">🗿 Lit de pierre</button>
-                <button data-tool="craft:brazier">🔥 Brasero</button>
-                <button data-tool="craft:well">⊙ Puits</button>
-                <button data-tool="craft:door">🚪 Porte</button>
-                <button data-tool="craft:stoneDoor">🗿 Porte de pierre</button>
-                <button data-tool="craft:bridge">🌉 Pont</button>
-            </div>
+        <nav id="toolbar" aria-label="Actions de la colonie">
+            <p class="eyebrow">Votre forteresse</p>
+            <details class="tool-category" name="tools" open>
+                <summary>01 <span>Territoire</span></summary>
+                <div class="tool-group">
+                    <button data-tool="designate" class="active">Creuser / Couper</button>
+                    <button data-tool="fishing">Pêche</button>
+                    <button data-tool="demolish">Démolir</button>
+                    </div>
+            </details>
+            <details class="tool-category" name="tools">
+                <summary>02 <span>Zones</span></summary>
+                <div class="tool-group">
+                    <button data-tool="stockpile">Stockage</button>
+                    <button data-tool="stockpile:food">Nourriture</button>
+                    <button data-tool="stockpile:materials">Matériaux</button>
+                    <button data-tool="stockpile:pantry">Garde-manger</button>
+                    <button data-tool="farm">Champ</button>
+                    <button data-tool="grave">Tombe</button>
+                    <button data-tool="infirmary">Infirmerie</button>
+                    <button data-tool="bedroom">Chambre</button>
+                </div>
+            </details>
+            <details class="tool-category" name="tools">
+                <summary>03 <span>Construction</span></summary>
+                <div class="tool-group">
+                    <button data-tool="build">Mur</button>
+                    <button data-tool="craft:workshop">Atelier</button>
+                    <button data-tool="craft:brewery">Brasserie</button>
+                    <button data-tool="craft:kitchen">Cuisine</button>
+                    <button data-tool="craft:masonry">Atelier de taille</button>
+                    <button data-tool="craft:forge">Forge</button>
+                    <button data-tool="craft:bed">Lit</button>
+                    <button data-tool="craft:stoneBed">Lit de pierre</button>
+                    <button data-tool="craft:brazier">Brasero</button>
+                    <button data-tool="craft:well">Puits</button>
+                    <button data-tool="craft:door">Porte</button>
+                    <button data-tool="craft:stoneDoor">Porte de pierre</button>
+                    <button data-tool="craft:bridge">Pont</button>
+                </div>
+            </details>
+            <div class="tool-context"><span class="eyebrow">Outil sélectionné</span><strong id="current-tool">Creuser / Couper</strong><button data-priority="urgent" aria-pressed="false">Priorité urgente</button></div>
+            <p class="hint">Cliquez-glissez pour désigner une zone. Cliquez sur un nain pour découvrir son histoire.</p>
         </nav>
         <div id="stage">
             <div id="hud"></div>
             <div id="controls">
                 <div id="speed">
-                    <button data-speed="0">⏸</button>
-                    <button data-speed="1" class="active">▶</button>
-                    <button data-speed="3">▶▶</button>
+                    <button data-speed="0" title="Mettre en pause" aria-label="Mettre en pause">Ⅱ</button>
+                    <button data-speed="1" class="active" title="Vitesse normale" aria-label="Vitesse normale">▶</button>
+                    <button data-speed="3" title="Vitesse triple" aria-label="Vitesse triple">3×</button>
                 </div>
                 <div id="session">
-                    <button id="save-game" title="Sauvegarder">💾</button>
-                    <button id="load-game" title="Charger">📂</button>
-                    <button id="show-legend" title="Légende de la colonie">📜</button>
+                    <button id="save-game" title="Sauvegarder">Sauver</button>
+                    <button id="load-game" title="Charger">Charger</button>
+                    <button id="show-legend" title="Légende de la colonie">Légende</button>
                 </div>
             </div>
-            <canvas id="game"></canvas>
+            <div class="map-frame"><canvas id="game" aria-label="Carte de la colonie : désignez les travaux à la souris">Carte de la colonie</canvas></div>
+            <p class="map-caption"><span>LA COLONIE</span> Chaque pierre est un commencement.</p>
         </div>
         <aside>
-            <p class="hint">Creuser / Couper : cliquez-glissez sur les murs (#) et les arbres (♣). Stockage et Champ : peignez des zones au sol. Cliquez sur un nain pour l'inspecter.</p>
+            <p class="eyebrow">La vie sous la montagne</p>
             <div id="inspection"></div>
             <div id="legend"></div>
-            <h2>Objectifs</h2>
-            <div id="objectives"></div>
-            <h2>Événements marquants</h2>
-            <ul id="event-log-important" class="event-log"></ul>
-            <h2>Journal</h2>
-            <ul id="event-log" class="event-log"></ul>
+            <details class="side-panel"><summary>Priorités de travail</summary><div id="priorities"></div></details>
+            <details class="side-panel"><summary>Objectifs de production</summary><div id="objectives"></div></details>
+            <details class="side-panel" open><summary>Événements marquants</summary><ul id="event-log-important" class="event-log"></ul></details>
+            <details class="side-panel"><summary>Journal du quotidien</summary><ul id="event-log" class="event-log"></ul></details>
         </aside>
     </main>
     <script type="module" src="src/main.js"></script>

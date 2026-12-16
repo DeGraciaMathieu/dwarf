@@ -16,6 +16,7 @@ import { MoraleSystem } from './systems/moraleSystem.js';
 import { TantrumSystem } from './systems/tantrumSystem.js';
 import { ArbiterSystem } from './systems/arbiterSystem.js';
 import { ThreatField } from './systems/threatField.js';
+import { defaultPriorities } from './systems/workPriorities.js';
 import { SleepSystem } from './systems/sleepSystem.js';
 import { SocializeSystem } from './systems/socializeSystem.js';
 import { RescueSystem } from './systems/rescueSystem.js';
@@ -53,8 +54,10 @@ import { DesignationControl } from './ui/designation.js';
 import { InspectionPanel } from './ui/inspectionPanel.js';
 import { ObjectivesPanel } from './ui/objectivesPanel.js';
 import { LegendPanel } from './ui/legendPanel.js';
+import { PrioritiesPanel } from './ui/prioritiesPanel.js';
 import { EmbarkScreen } from './ui/embarkScreen.js';
 import { Hud } from './ui/hud.js';
+import { drawSprite } from './ui/pixelArt.js';
 
 const GRID = { width: 40, height: 25 };
 const TILE_SIZE = 20;
@@ -70,6 +73,23 @@ async function main() {
         fetch('src/data/embark.json').then((response) => response.json()),
         fetch('src/data/events.json').then((response) => response.json()),
     ]);
+
+    const toolGlyphs = {
+        designate: 'γ', fishing: 'α', demolish: '†', build: '#',
+        stockpile: 'Π', 'stockpile:food': '%', 'stockpile:materials': '=',
+        'stockpile:pantry': 'Ω', farm: '♠', grave: '†', infirmary: 'δ', bedroom: 'Ξ',
+    };
+    document.querySelectorAll('[data-tool]').forEach((button) => {
+        const icon = document.createElement('canvas');
+        icon.width = 20;
+        icon.height = 20;
+        icon.className = 'tool-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        const recipeName = button.dataset.tool.split(':')[1];
+        const glyph = toolGlyphs[button.dataset.tool] ?? recipes[recipeName]?.ghost;
+        drawSprite(icon.getContext('2d'), glyph, '#c4ad83', 0, 0, 20);
+        button.prepend(icon);
+    });
 
     const embarkScreen = new EmbarkScreen(document.getElementById('embark'), embark);
     const embarkConfig = await embarkScreen.choose();
@@ -148,7 +168,8 @@ async function main() {
     const threatField = new ThreatField(terrain);
     world.registerSystem(threatField);
     world.registerSystem(new ArbiterSystem(jobBoard, infirmary, threatField));
-    world.registerSystem(new JobAssignmentSystem(jobBoard));
+    const priorities = defaultPriorities();
+    world.registerSystem(new JobAssignmentSystem(jobBoard, priorities));
     world.registerSystem(new EatingSystem(terrain));
     world.registerSystem(new DrinkSystem(terrain));
     world.registerSystem(new SleepSystem(terrain, bedrooms));
@@ -190,6 +211,7 @@ async function main() {
     );
     const inspection = new InspectionPanel(document.getElementById('inspection'), world, bedrooms);
     const objectivesPanel = new ObjectivesPanel(document.getElementById('objectives'), objectives, recipes);
+    new PrioritiesPanel(document.getElementById('priorities'), priorities);
     const legendPanel = new LegendPanel(document.getElementById('legend'), world);
     const hud = new Hud(document.getElementById('hud'), world, jobBoard, goblinSpawn);
     new DesignationControl({
@@ -204,7 +226,6 @@ async function main() {
         graves,
         infirmary,
         bedrooms,
-        tileSize: TILE_SIZE,
         recipes,
         onDwarfClick: (x, y) => inspection.selectAt(x, y),
     });

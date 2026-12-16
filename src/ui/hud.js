@@ -1,7 +1,6 @@
 import { SEASONS } from '../systems/seasonSystem.js';
 
 const TICKS_PER_SECOND = 5;
-const SEASON_ICONS = ['🌱', '☀', '🍂', '❄'];
 
 export class Hud {
     constructor(element, world, jobBoard, goblinSpawn) {
@@ -17,10 +16,10 @@ export class Hud {
         const wave = this.goblinSpawn.currentWave(this.world);
         const countdown = this.goblinSpawn.nextWaveCountdown(this.world);
         const html = `
-            <span title="Temps écoulé">⏱ ${this.clock(tick)}</span>
-            <span title="Nains vivants">☺ ${population}</span>
-            <span title="Prochaine vague">⚔ ${this.clock(countdown)}${wave > 0 ? ` (vague ${wave})` : ''}</span>
-            <span title="Jobs disponibles / en cours / inaccessibles">⚒ ${this.jobBoard.countAvailable()} · ${this.jobBoard.countClaimed()} · ${this.jobBoard.countUnreachable()}</span>
+            <span title="Temps écoulé"><small>Durée</small>${this.clock(tick)}</span>
+            <span title="Nains vivants"><small>Population</small>${population} nains</span>
+            <span title="Prochaine vague"><small>Prochaine vague</small>${this.clock(countdown)}${wave > 0 ? ` (vague ${wave})` : ''}</span>
+            <span title="Jobs disponibles / en cours / inaccessibles"><small>Chantiers · libres / actifs / bloqués</small>${this.jobBoard.countAvailable()} · ${this.jobBoard.countClaimed()} · ${this.jobBoard.countUnreachable()}</span>
             ${this.season()}
         `;
         if (html === this.renderedHtml) {
@@ -36,7 +35,7 @@ export class Hud {
             return '';
         }
         const index = this.world.getComponent(seasonId, 'season').index;
-        return `<span title="Saison">${SEASON_ICONS[index]} ${SEASONS[index]}</span>`;
+        return `<span title="Saison"><small>Saison</small>${SEASONS[index]}</span>`;
     }
 
     clock(ticks) {
