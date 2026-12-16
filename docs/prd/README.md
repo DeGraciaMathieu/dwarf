@@ -91,7 +91,7 @@ Des décisions qui s'entrelacent au-delà de la survie.
 |---|-----|-----------------|
 | 32 | [J32 — Couche militaire (soldats, entraînement, pièges)](J32-militaire.md) ✅ | Fort / Élevé |
 | 33 | [J33 — Progression des aptitudes par l'expérience](J33-progression-aptitudes.md) ✅ | Moyen / Moyen |
-| 34 | [J34 — Santé approfondie (maladies et séquelles)](J34-sante-approfondie.md) | Moyen / Moyen |
+| 34 | [J34 — Santé approfondie (maladies et séquelles)](J34-sante-approfondie.md) ✅ | Moyen / Moyen |
 | 35 | [J35 — Gouvernance : chef et mandats](J35-gouvernance.md) ✅ | Moyen / Moyen |
 | 36 | [J36 — Niveaux verticaux et cavernes (z-levels)](J36-z-levels.md) | Très fort / Très élevé |
 | — | Élevage & chasse → voir [G22](G22-elevage-chasse.md) · Caravanes & troc → voir [G23](G23-caravanes-troc.md) · Chef-d'œuvre → voir [H27](H27-chef-doeuvre-inspiration.md) | — |

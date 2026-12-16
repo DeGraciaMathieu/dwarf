@@ -2,6 +2,16 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Maladies et séquelles
+
+- **Les nains peuvent tomber malades** quand une cause dure trop longtemps :
+  - **Fièvre des miasmes** : un cadavre putréfié laissé près d'eux. Pensez aux **tombes**.
+  - **Refroidissement** : l'hiver loin d'un **brasero**.
+  - **Malnutrition** : une faim restée au maximum.
+- **Un malade travaille bien plus lentement** et le vit mal. Sa fiche indique son mal et sa gravité : « Malade : fièvre des miasmes (59 %) ».
+- **Guérison** : elle vient d'elle-même, bien plus vite à l'**infirmerie**, et plus vite encore en dormant dans un **lit**. « Urist est guéri. »
+- **Séquelles** : une blessure grave soignée laisse parfois une trace à vie (« jambe raide », « bras affaibli », « souffle court ») qui pèse un peu sur le travail.
+
 ## 2026-12-16 — Un chef et ses mandats
 
 - **La colonie se donne un chef** dès qu'elle compte trois nains : le plus sociable. « Dagna est désigné chef de la colonie. » Une petite couronne dorée le signale sur la carte, et sa fiche l'indique. S'il meurt, un autre lui succède.

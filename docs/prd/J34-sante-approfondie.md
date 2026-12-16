@@ -1,6 +1,6 @@
 # PRD J34 — Santé approfondie (maladies et séquelles)
 
-**Lot :** J — Profondeur · **Point :** 34 · **Statut :** 🔲 À faire · **Impact / Effort :** Moyen / Moyen
+**Lot :** J — Profondeur · **Point :** 34 · **Statut :** ✅ Fait · **Impact / Effort :** Moyen / Moyen
 
 ## Problème
 La santé d'un nain est quasi binaire. La seule chose qui abîme `health {value, max}` durablement, c'est le combat : sous `WOUND_THRESHOLD` (`combatSystem.js`), le nain reçoit un composant `injury {bleeding, incapacitated}` et l'event `dwarf.wounded`, puis `injurySystem.js` fait descendre `health` (issue : mort par `dwarf.bled-out` via `death.js`, ou secours à l'infirmerie par `rescueSystem.js` puis soin par `healSystem.js`). En dehors du combat, seul `attritionSystem.js` érode `health` quand un besoin (`hunger`/`thirst`) est au maximum, jusqu'à la mort. Résultat : un nain est soit intact, soit en train de mourir. Aucune **maladie** ne naît de l'environnement pourtant déjà hostile (cadavres `rotten` via `stenchOfDecay` dans `moraleSystem.js`, hiver via `seasonSystem.isWinter`, faim durablement haute), et aucune **séquelle** ne subsiste après une blessure grave. La convalescence n'a pas de poids : soit on meurt, soit on redevient neuf.
@@ -44,6 +44,13 @@ La condition se résorbe par le repos et l'infirmerie existante (`healSystem.js`
 
 ## Décision à trancher avant implémentation
 Maladies **temporaires** (guérison automatique par échéance `expiresAtTick` et/ou repos, retour à l'état neuf) vs **séquelles permanentes** (effet résiduel qui subsiste malgré les soins, ex. membre affaibli à vie). Choix possible : maladies temporaires guérissables + séquelles permanentes issues des blessures graves — ce qui fixe si `condition` porte ou non une échéance et comment `healSystem` la traite.
+
+## Décisions retenues (implémentation)
+
+- **Maladies temporaires** (`condition {type, severity}`) : *fièvre des miasmes* (cadavre putréfié à ≤ 4 cases, 150 ticks d'exposition), *refroidissement* (hiver hors de portée d'un brasero, 300), *malnutrition* (faim au maximum, 100). L'exposition est un compteur durable (`exposure`) qui redescend quand la cause cesse.
+- **Guérison** spontanée (0,1/tick), ×4 à l'infirmerie, × le multiplicateur du lit en dormant dedans.
+- **Séquelle permanente** (`scar`) une fois sur deux après une blessure grave soignée.
+- **Effets** : effort de travail ×0,6 (malade) / ×0,85 (séquelle) et pensées ; pas de ralentissement de marche (option du PRD non retenue).
 
 ## Critères d'acceptation
 - Un nain exposé durablement à un cadavre `rotten`, à l'hiver, ou à la faim maximale finit par recevoir un composant `condition`.

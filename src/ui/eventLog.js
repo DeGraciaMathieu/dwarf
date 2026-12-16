@@ -1,6 +1,7 @@
 import { EVENTS } from '../events/events.js';
 
 import { SKILL_TITLES } from '../systems/workEffort.js';
+import { ILLNESSES } from '../systems/conditionSystem.js';
 
 const MAX_LINES = 50;
 
@@ -169,6 +170,15 @@ export class EventLog {
         });
         eventBus.on(EVENTS.WILDLIFE_ARRIVED, ({ label }) => {
             this.append(`${label[0].toUpperCase()}${label.slice(1)} s'aventure sur vos terres.`);
+        });
+        eventBus.on(EVENTS.DWARF_FELL_ILL, ({ entityId, illness }) => {
+            this.append(`${dwarfName(entityId)} est tombé malade : ${ILLNESSES[illness]?.label ?? illness}.`, false, true);
+        });
+        eventBus.on(EVENTS.DWARF_RECOVERED, ({ entityId }) => {
+            this.append(`${dwarfName(entityId)} est guéri.`);
+        });
+        eventBus.on(EVENTS.DWARF_SCARRED, ({ entityId, label }) => {
+            this.append(`${dwarfName(entityId)} gardera une séquelle de ses blessures : ${label}.`, false, true);
         });
         eventBus.on(EVENTS.CHIEF_APPOINTED, ({ entityId }) => {
             this.append(`${dwarfName(entityId)} est désigné chef de la colonie.`, false, true);
