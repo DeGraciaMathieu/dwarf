@@ -19,6 +19,7 @@ function seededGame(seed) {
         goblinSpawner: true,
         migrants: true,
         wildlife: true,
+        caravan: data.caravan,
         randomEvents: { table: data.events, definitions: eventDefinitions() },
         random,
     });

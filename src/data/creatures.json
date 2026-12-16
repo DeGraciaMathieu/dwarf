@@ -132,5 +132,14 @@
             "health": { "value": 8, "max": 8 },
             "wander": {}
         }
+    },
+    "merchant": {
+        "glyph": "M",
+        "color": "#d8b45a",
+        "label": "un marchand",
+        "components": {
+            "merchant": {},
+            "health": { "value": 20, "max": 20 }
+        }
     }
 }

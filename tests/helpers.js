@@ -19,6 +19,7 @@ export const data = {
     creatures: loadData('creatures.json'),
     embark: loadData('embark.json'),
     events: loadData('events.json'),
+    caravan: loadData('caravan.json'),
 };
 
 export const eventDefinitions = () => ({
@@ -50,6 +51,7 @@ export function setupColony(
         priorities = null,
         immigration = undefined,
         wildlife = false,
+        caravan = null,
         random = Math.random,
     } = {}
 ) {
@@ -74,6 +76,7 @@ export function setupColony(
         migrants,
         immigration,
         wildlife,
+        caravan,
         randomEvents,
         objectives,
         priorities,

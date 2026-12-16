@@ -5,6 +5,8 @@ const STOCKPILE_KINDS = {
     food: ['food', 'drink'],
     materials: ['buildMaterial', 'leather'],
     pantry: ['food', 'drink'],
+    // comptoir (G23) : n'accueille que les marchandises destinées à la caravane
+    trade: ['tradeGood'],
 };
 
 export class HaulSystem {
@@ -104,7 +106,12 @@ export class HaulSystem {
                 continue;
             }
             const position = world.getComponent(itemId, 'position');
-            if (this.stockpiles.has(position.x, position.y)) {
+            // déjà rangé à bonne place ; un objet posé sur un stockage qui ne l'accepte
+            // pas (ex. le troc déposé sur le comptoir) est rangé ailleurs
+            if (
+                this.stockpiles.has(position.x, position.y) &&
+                this.tileAccepts(world, itemId, this.stockpiles.kindAt(position.x, position.y))
+            ) {
                 continue;
             }
             if (pendingJobs.some((job) => job.itemId === itemId)) {
@@ -126,9 +133,11 @@ export class HaulSystem {
 
     freeStockpileTiles(world) {
         const occupied = new Set();
-        for (const itemId of world.query('item', 'position')) {
-            const position = world.getComponent(itemId, 'position');
-            occupied.add(`${position.x},${position.y}`);
+        for (const component of ['item', 'tradeGood']) {
+            for (const itemId of world.query(component, 'position')) {
+                const position = world.getComponent(itemId, 'position');
+                occupied.add(`${position.x},${position.y}`);
+            }
         }
         return this.stockpiles
             .list()
@@ -157,7 +166,10 @@ export class HaulSystem {
         if (status !== 'arrived') {
             return;
         }
-        const destination = this.nearestFreeTile(world, itemPosition, itemId);
+        // un haul peut imposer sa case d'arrivée (ex. le comptoir) ; si elle a été prise
+        // entre-temps, on se rabat sur la meilleure case libre
+        const destination = this.requestedTile(world, currentJob.job.destination)
+            ?? this.nearestFreeTile(world, itemPosition, itemId);
         if (!destination) {
             this.jobBoard.complete(currentJob.job);
             world.removeComponent(entityId, 'currentJob');
@@ -203,6 +215,13 @@ export class HaulSystem {
         if (status === 'arrived') {
             eventBus.emit(EVENTS.ITEM_STORED, { entityId, itemId: carrying.itemId });
         }
+    }
+
+    requestedTile(world, requested) {
+        if (!requested) {
+            return null;
+        }
+        return this.freeStockpileTiles(world).find(({ x, y }) => x === requested.x && y === requested.y) ?? null;
     }
 
     nearestFreeTile(world, position, itemId) {

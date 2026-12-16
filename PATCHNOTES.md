@@ -2,6 +2,14 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Les caravanes marchandes
+
+- **Une caravane passe régulièrement** (jamais l'hiver) : « Une caravane marchande approche du comptoir. » Le bandeau du haut indique quand elle arrive et combien de temps elle reste.
+- **Nouvelle zone « Comptoir »** (catégorie **Zones**) : les nains y portent d'eux-mêmes le **surplus d'armes et d'armures**, c'est-à-dire ce qu'aucun nain ne réclame.
+- **Le marchand achète tout ce qui est posé au comptoir** et laisse en échange un assortiment de **minerai, pain, bière et bois** de même valeur : « Le marchand achète 2 objets (95 pièces) et laisse 6 minerai, 5 pain, 5 bière, 5 bois. » Un **chef-d'œuvre** se vend **trois fois** son prix.
+- **Sans comptoir**, la caravane passe au large (le journal le signale) et revient tenter sa chance un peu plus tard.
+- Correction : un objet posé sur une zone de stockage qui ne l'accepte pas est désormais rangé ailleurs.
+
 ## 2026-12-16 — La saison de la chasse
 
 - **Des cerfs peuplent la surface** : une petite harde s'installe dès l'arrivée, puis de nouvelles bêtes viennent par les bords (jamais en hiver). Ils sont paisibles, et les gobelins les ignorent.

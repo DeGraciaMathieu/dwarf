@@ -1,0 +1,13 @@
+{
+    "firstVisit": 1500,
+    "interval": 2400,
+    "stay": 400,
+    "retryDelay": 600,
+    "masterworkMultiplier": 3,
+    "offers": [
+        { "item": "ore", "price": 5, "label": "minerai" },
+        { "item": "bread", "price": 3, "label": "pain" },
+        { "item": "beer", "price": 8, "label": "bière" },
+        { "item": "log", "price": 2, "label": "bois" }
+    ]
+}

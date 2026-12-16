@@ -1,6 +1,6 @@
 # PRD G23 — Caravanes et troc
 
-**Lot :** G — Chaîne économique · **Point :** 23 · **Statut :** 🔲 À faire · **Impact / Effort :** Fort / Élevé
+**Lot :** G — Chaîne économique · **Point :** 23 · **Statut :** ✅ Fait · **Impact / Effort :** Fort / Élevé
 
 ## Problème
 
@@ -51,6 +51,15 @@ Introduire un **marchand périodique** (caravane) qui arrive à un point de rend
 - **Comment fixer la valeur.** Valeur fixe par item en data (simple, prévisible) vs valeur dérivée d'un coût (ingrédients + temps de craft, plus cohérente mais plus lourde à maintenir). Recommandation : valeur fixe en data pour la première livraison.
 - **Ce que le marchand demande/offre.** Liste fixe par visite vs liste variant selon les besoins de la colonie (ce qui manque) et le surplus disponible. Recommandation : commencer par une offre/demande simple et data-pilotée.
 - **Portée du dépôt.** Zone dépôt obligatoire (pas de commerce sans elle) vs point de rendez-vous automatique. Recommandation : zone désignée par le joueur, cohérente avec le reste des zones.
+
+## Décisions retenues (implémentation)
+
+- **Troc direct**, sans monnaie persistante : la valeur vendue est aussitôt convertie en biens ; le reliquat inférieur au plus petit prix est perdu au départ.
+- **Valeur fixe en donnée** : `tradeGood {value}` dans `items.json` (armes, armures, armure de cuir) ; un chef-d'œuvre vaut ×3 (`caravan.json`).
+- **Offre data-pilotée** (`caravan.json`) : minerai, pain, bière, bois — des biens bruts, jamais rachetés (pas de boucle d'achat/revente). Achat à tour de rôle pour un assortiment.
+- **Comptoir = stockage typé `trade`** (outil *Zones → Comptoir*), obligatoire : sans lui la caravane « passe au large » (journal) et revient plus tôt.
+- **Surplus** = arme/armure qu'aucun nain ne réclame (tous ont l'emplacement occupé) : porté au comptoir par des `haul` à destination imposée. Les plats et la bière ne sont pas vendus (vitaux).
+- Pas de visite l'hiver ; le marchand qui périt clôt la visite proprement.
 
 ## Critères d'acceptation
 

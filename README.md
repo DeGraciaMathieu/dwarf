@@ -19,7 +19,7 @@ Puis ouvrir http://localhost:8000.
 ## Jouer
 
 - **Territoire → Creuser / Couper** : cliquez-glissez sur les murs et les arbres.
-- **Zones → Stockage, Champ, Chasse…** : peignez des zones au sol (tout gibier qui entre dans une zone de chasse est traqué) ; **Territoire → Pêche** : sur l'eau.
+- **Zones → Stockage, Champ, Chasse, Comptoir…** : peignez des zones au sol (tout gibier qui entre dans une zone de chasse est traqué ; le Comptoir accueille le surplus d'armes et d'armures que la caravane marchande vient acheter) ; **Territoire → Pêche** : sur l'eau.
 - **Construction → Mur, Atelier, Lit, Porte, Pont…** : bâtissez votre forteresse — les portes arrêtent les gobelins, pas les ponts.
 - **Immigration** (panneau latéral) : ouvrez ou fermez la colonie aux migrants et fixez la population souhaitée.
 - **Explorer la carte** : flèches ou ZQSD/WASD, clic droit glissé, molette pour zoomer, **C** ou **Recentrer** pour revenir à la colonie, et la mini-carte (cliquez pour y aller).
