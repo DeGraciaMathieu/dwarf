@@ -25,6 +25,7 @@ export const data = {
 export const eventDefinitions = () => ({
     creatures: data.creatures,
     plant: data.plants.mushroom,
+    plants: data.plants,
 });
 
 export const goblinArchetypes = () => archetypesFrom(data.creatures);

@@ -34,7 +34,7 @@ const TILE_SIZE = 20;
 const TICKS_PER_SECOND = 5;
 
 async function main() {
-    const [creatures, items, tiles, plants, recipes, embark, events, caravan] = await Promise.all([
+    const [creatures, items, tiles, plants, recipes, embark, events, caravan, biomes] = await Promise.all([
         fetch('src/data/creatures.json').then((response) => response.json()),
         fetch('src/data/items.json').then((response) => response.json()),
         fetch('src/data/tiles.json').then((response) => response.json()),
@@ -43,12 +43,13 @@ async function main() {
         fetch('src/data/embark.json').then((response) => response.json()),
         fetch('src/data/events.json').then((response) => response.json()),
         fetch('src/data/caravan.json').then((response) => response.json()),
+        fetch('src/data/biomes.json').then((response) => response.json()),
     ]);
 
     const toolGlyphs = {
         designate: 'γ', fishing: 'α', demolish: '†', build: '#',
         stockpile: 'Π', 'stockpile:food': '%', 'stockpile:materials': '=',
-        'stockpile:pantry': 'Ω', 'stockpile:trade': 'M', farm: '♠', grave: '†', hunting: 'c', barracks: '/', infirmary: 'δ', bedroom: 'Ξ',
+        'stockpile:pantry': 'Ω', 'stockpile:trade': 'M', farm: '♠', 'farm:wheat': '¥', grave: '†', hunting: 'c', barracks: '/', infirmary: 'δ', bedroom: 'Ξ',
     };
     document.querySelectorAll('[data-tool]').forEach((button) => {
         const icon = document.createElement('canvas');
@@ -62,14 +63,17 @@ async function main() {
         button.prepend(icon);
     });
 
-    const embarkScreen = new EmbarkScreen(document.getElementById('embark'), embark);
+    const embarkScreen = new EmbarkScreen(document.getElementById('embark'), embark, biomes);
     const embarkConfig = await embarkScreen.choose();
 
     const seed = embarkConfig.seed || randomSeedText();
     const random = createRandom(seed);
     const world = new World();
     const eventBus = new EventBus();
-    const terrain = generateTerrain(GRID.width, GRID.height, tiles, random);
+    // biome choisi, ou tiré avec la graine (même graine « au hasard » → même biome)
+    const biomeIds = Object.keys(biomes);
+    let biomeId = biomes[embarkConfig.biome] ? embarkConfig.biome : biomeIds[Math.floor(random() * biomeIds.length)];
+    const terrain = generateTerrain(GRID.width, GRID.height, tiles, random, biomes[biomeId].generation);
     const spawnRegion = largestWalkableRegion(terrain);
     const jobBoard = new JobBoard();
     const zones = {
@@ -107,7 +111,7 @@ async function main() {
         wildlife: true,
         caravan,
         immigration,
-        randomEvents: { table: events, definitions: { creatures, plant: plants.mushroom } },
+        randomEvents: { table: events, definitions: { creatures, plant: plants.mushroom, plants } },
         objectives,
         priorities,
         military,
@@ -121,6 +125,12 @@ async function main() {
     const camera = new Camera(terrain.width, terrain.height, TILE_SIZE);
     const renderer = new Renderer(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, TILE_SIZE, camera, huntingGrounds, barracks);
     const minimap = new Minimap(document.getElementById('minimap'), terrain, camera);
+    const applyBiome = (id) => {
+        biomeId = biomes[id] ? id : 'temperate';
+        renderer.setPalette(biomes[biomeId].palette);
+        minimap.setPalette(biomes[biomeId].palette);
+        hud.biome = biomes[biomeId].label;
+    };
     // barycentre des nains vivants (repli : le site de débarquement)
     const colonyCenter = () => {
         const workers = world.query('worker', 'position').map((id) => world.getComponent(id, 'position'));
@@ -154,6 +164,7 @@ async function main() {
     const immigrationPanel = new ImmigrationPanel(document.getElementById('immigration'), immigration, MAX_POPULATION);
     const legendPanel = new LegendPanel(document.getElementById('legend'), world);
     const hud = new Hud(document.getElementById('hud'), world, jobBoard, goblinSpawn, seed);
+    applyBiome(biomeId);
     new DesignationControl({
         canvas,
         toolbar: document.getElementById('toolbar'),
@@ -193,7 +204,7 @@ async function main() {
 
     const game = { world, terrain, jobBoard, ...zones, settings };
     document.getElementById('save-game').addEventListener('click', () => {
-        localStorage.setItem('dwarf.save', JSON.stringify(serializeGame(game, { seed: hud.seed, tick, rngState: random.getState() })));
+        localStorage.setItem('dwarf.save', JSON.stringify(serializeGame(game, { seed: hud.seed, tick, rngState: random.getState(), biome: biomeId })));
         eventLog.append('Partie sauvegardée.');
     });
     document.getElementById('load-game').addEventListener('click', () => {
@@ -209,6 +220,7 @@ async function main() {
                 random.setState(meta.rngState);
             }
             hud.seed = meta.seed ?? null;
+            applyBiome(meta.biome ?? 'temperate');
         } catch (error) {
             eventLog.append(`Sauvegarde illisible : ${error.message}`);
             return;

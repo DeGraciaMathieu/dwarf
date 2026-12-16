@@ -40,7 +40,7 @@ export function chooseEmbarkSite(terrain, region, random = Math.random) {
             const kind = terrain.get(x, y);
             if (kind === 'water') {
                 waters.push({ x, y });
-            } else if (kind === 'wall' || kind === 'ore') {
+            } else if (kind === 'wall' || kind === 'ore' || kind === 'gem') {
                 rocks.push({ x, y });
             }
         }

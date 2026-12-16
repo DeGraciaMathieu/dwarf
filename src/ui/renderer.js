@@ -29,6 +29,12 @@ export class Renderer {
         this.fitToFrame(frame);
     }
 
+    // le biome change la palette du sol : tout le calque est à redessiner
+    setPalette(palette) {
+        this.palette = palette;
+        this.drawnTiles = null;
+    }
+
     fitToFrame(frame) {
         const width = Math.max(1, Math.floor(frame.clientWidth));
         const height = Math.max(1, Math.floor(frame.clientHeight));
@@ -60,7 +66,7 @@ export class Renderer {
             for (let x = 0; x < terrain.width; x++) {
                 const kind = terrain.get(x, y);
                 if (drawnRow[x] !== kind) {
-                    drawTerrain(terrainCtx, kind, x, y, tileSize);
+                    drawTerrain(terrainCtx, kind, x, y, tileSize, this.palette);
                     drawnRow[x] = kind;
                 }
             }

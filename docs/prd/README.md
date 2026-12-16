@@ -80,7 +80,7 @@ Issus d'une analyse « profondeur & rejouabilité » : donner un but, de la vari
 | 28 | [I28 — Objectifs, fin de partie et légende](I28-objectifs-fin-de-partie.md) | Fort / Moyen |
 | 29 | [I29 — Choix d'embarquement (profils, difficulté, graine)](I29-embarquement.md) | Fort / Moyen |
 | 30 | [I30 — Événements aléatoires](I30-evenements-aleatoires.md) | Fort / Moyen |
-| 31 | [I31 — Variété de biomes et de ressources](I31-biomes-ressources.md) | Moyen / Moyen |
+| 31 | [I31 — Variété de biomes et de ressources](I31-biomes-ressources.md) ✅ | Moyen / Moyen |
 | — | Contrôle de l'immigration → voir [C12](C12-controle-immigration.md) | Moyen / Faible |
 
 ## Lot J — Profondeur

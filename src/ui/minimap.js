@@ -10,6 +10,7 @@ const TILE_COLORS = {
     door: '#a07040',
     bridge: '#a07040',
     trap: '#b0a080',
+    gem: '#5ad0c0',
 };
 const DWARF_COLOR = '#f2d47c';
 const HOSTILE_COLOR = '#e0483a';
@@ -54,6 +55,11 @@ export class Minimap {
         });
     }
 
+    setPalette(palette) {
+        this.floorColor = palette?.minimap;
+        this.drawnTiles = null;
+    }
+
     refreshLayer() {
         const { terrain, pixelsPerTile, layerCtx } = this;
         if (this.layer.width !== terrain.width * pixelsPerTile || this.layer.height !== terrain.height * pixelsPerTile) {
@@ -68,7 +74,7 @@ export class Minimap {
             for (let x = 0; x < terrain.width; x++) {
                 const kind = terrain.get(x, y);
                 if (this.drawnTiles[y][x] !== kind) {
-                    layerCtx.fillStyle = TILE_COLORS[kind] ?? '#3a4b38';
+                    layerCtx.fillStyle = (kind === 'floor' && this.floorColor) || TILE_COLORS[kind] || '#3a4b38';
                     layerCtx.fillRect(x * pixelsPerTile, y * pixelsPerTile, pixelsPerTile, pixelsPerTile);
                     this.drawnTiles[y][x] = kind;
                 }

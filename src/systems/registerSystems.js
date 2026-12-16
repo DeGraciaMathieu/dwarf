@@ -150,7 +150,7 @@ export function registerSystems(world, {
     }
     add(new BrawlSystem(terrain));
     add(new TantrumSystem(terrain, random));
-    add(new DigSystem(jobBoard, terrain, items.stone, items.ore));
+    add(new DigSystem(jobBoard, terrain, items));
     add(new ChopSystem(jobBoard, terrain, items.log));
     add(new HaulSystem(jobBoard, terrain, stockpiles));
     add(new PerishSystem(stockpiles));
@@ -159,7 +159,7 @@ export function registerSystems(world, {
     add(new BuildSystem(jobBoard, terrain));
     add(new CraftSystem(jobBoard, terrain, recipes, items, random));
     add(new DemolishSystem(jobBoard, terrain));
-    add(new FarmSystem(jobBoard, terrain, farms, plants.mushroom, items.mushroom));
+    add(new FarmSystem(jobBoard, terrain, farms, plants, items));
     add(new FishSystem(jobBoard, terrain, fishingSpots, items.fish));
     if (huntingGrounds) {
         add(new HuntSystem(jobBoard, terrain, huntingGrounds));

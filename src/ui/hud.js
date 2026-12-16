@@ -6,6 +6,7 @@ const TICKS_PER_SECOND = 5;
 export class Hud {
     constructor(element, world, jobBoard, goblinSpawn, seed = null) {
         this.seed = seed;
+        this.biome = null;
         this.element = element;
         this.world = world;
         this.jobBoard = jobBoard;
@@ -24,6 +25,7 @@ export class Hud {
             <span title="Jobs disponibles / en cours / inaccessibles"><small>Chantiers · libres / actifs / bloqués</small>${this.jobBoard.countAvailable()} · ${this.jobBoard.countClaimed()} · ${this.jobBoard.countUnreachable()}</span>
             ${this.season()}
             ${this.caravan()}
+            ${this.biome ? `<span title="Biome de la carte"><small>Biome</small>${this.biome}</span>` : ''}
             ${this.seed ? `<span title="Graine de la carte : la saisir à l'embarquement pour rejouer cette carte"><small>Graine</small>${this.seed}</span>` : ''}
         `;
         if (html === this.renderedHtml) {

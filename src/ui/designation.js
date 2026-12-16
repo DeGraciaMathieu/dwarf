@@ -106,7 +106,8 @@ export class DesignationControl {
     apply({ x, y }) {
         const tile = this.terrain.get(x, y);
         if (this.mode === 'designate') {
-            if ((tile === 'wall' || tile === 'ore') && !this.jobBoard.hasJobAt(x, y, 'dig')) {
+            // toute roche qui lâche quelque chose se creuse (`tiles.json` → `drop`)
+            if (this.terrain.tileDefinitions[tile]?.drop && !this.jobBoard.hasJobAt(x, y, 'dig')) {
                 this.jobBoard.post({ type: 'dig', target: { x, y }, priority: this.priority() });
             } else if (tile === 'tree' && !this.jobBoard.hasJobAt(x, y, 'chop')) {
                 this.jobBoard.post({ type: 'chop', target: { x, y }, priority: this.priority() });
@@ -170,8 +171,9 @@ export class DesignationControl {
             }
         } else if (this.mode === 'stockpile' || this.mode.startsWith('stockpile:')) {
             this.stockpiles.add(x, y, this.mode.split(':')[1]);
-        } else if (this.mode === 'farm') {
-            this.farms.add(x, y);
+        } else if (this.mode === 'farm' || this.mode.startsWith('farm:')) {
+            // l'étiquette de la case dit quoi y semer (champignon par défaut)
+            this.farms.add(x, y, this.mode.split(':')[1]);
         } else if (this.mode === 'grave') {
             this.graves.add(x, y);
         } else if (this.mode === 'infirmary') {

@@ -2,6 +2,17 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Quatre terres à coloniser
+
+- **Choisissez votre biome à l'embarquement**, ou laissez faire le hasard :
+  - **Vallée tempérée** : l'équilibre historique.
+  - **Forêt profonde** : du bois à profusion, une montagne étroite.
+  - **Plateau rocailleux** : des rochers partout, un mince filet d'eau, et des gemmes.
+  - **Toundra gelée** : un sol enneigé, de grands lacs, peu d'arbres.
+- Chaque terre a ses couleurs, et le bandeau du haut rappelle le biome de la partie.
+- **Gemmes** : enfouies au cœur de la montagne (plateau, toundra), elles se creusent comme le minerai et se vendent cher à la caravane.
+- **Nouvelle culture : le blé** (Zones → **Champ de blé**). Il se mange, se cuisine et se brasse en bière. Les champs ordinaires restent dédiés aux champignons.
+
 ## 2026-12-16 — Aux armes !
 
 - **Levez une milice** : sur la fiche d'un nain, **Enrôler comme soldat**. « Vala rejoint la milice. » Un fanion rouge le distingue sur la carte.

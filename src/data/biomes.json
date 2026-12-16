@@ -1,0 +1,64 @@
+{
+    "temperate": {
+        "label": "Vallée tempérée",
+        "description": "Rivière, bosquets et montagne généreuse. L'équilibre historique.",
+        "generation": {},
+        "palette": {
+            "ground": ["#354736", "#394b39", "#3b4c38", "#384934", "#3c4d39"],
+            "accent": "#566546",
+            "minimap": "#3a4b38"
+        }
+    },
+    "forest": {
+        "label": "Forêt profonde",
+        "description": "Des bois à perte de vue et une montagne plus étroite : beaucoup de bois, peu de pierre.",
+        "generation": {
+            "mountainMinRatio": 0.6,
+            "mountainMaxRatio": 0.8,
+            "mountainStartRatio": 0.7,
+            "groveDensity": 0.022,
+            "groveFill": 0.7,
+            "outcropDensity": 0.004,
+            "lakeDensity": 0.0015
+        },
+        "palette": {
+            "ground": ["#2c4029", "#2f432c", "#30452b", "#2d4128", "#31462d"],
+            "accent": "#4b6a3c",
+            "minimap": "#2e432b"
+        }
+    },
+    "arid": {
+        "label": "Plateau rocailleux",
+        "description": "Rochers partout, rares arbres, un mince filet d'eau, mais des gemmes dans la roche.",
+        "generation": {
+            "outcropDensity": 0.016,
+            "outcropFill": 0.75,
+            "groveDensity": 0.002,
+            "groveFill": 0.4,
+            "lakeDensity": 0.0012,
+            "riverWidth": 1,
+            "gemDensity": 0.004
+        },
+        "palette": {
+            "ground": ["#5a5034", "#5e5437", "#625739", "#5b5135", "#605638"],
+            "accent": "#7d6f48",
+            "minimap": "#5c5236"
+        }
+    },
+    "frozen": {
+        "label": "Toundra gelée",
+        "description": "Sol enneigé, grands lacs, forêts clairsemées : l'eau abonde, le bois manque.",
+        "generation": {
+            "lakeDensity": 0.006,
+            "lakeFill": 0.9,
+            "groveDensity": 0.004,
+            "outcropDensity": 0.006,
+            "gemDensity": 0.0015
+        },
+        "palette": {
+            "ground": ["#9fb1b4", "#a5b6b8", "#a2b3b6", "#9cadb0", "#a8b9bb"],
+            "accent": "#c8d6d6",
+            "minimap": "#a3b4b6"
+        }
+    }
+}

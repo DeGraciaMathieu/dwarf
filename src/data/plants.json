@@ -1,7 +1,16 @@
 {
     "mushroom": {
+        "label": "champignon",
         "young": { "glyph": ",", "color": "#7a5a9a" },
         "mature": { "glyph": "♠", "color": "#b070d0" },
-        "growthTicks": 80
+        "growthTicks": 80,
+        "produce": "mushroom"
+    },
+    "wheat": {
+        "label": "blé",
+        "young": { "glyph": "'", "color": "#8a9a4a" },
+        "mature": { "glyph": "¥", "color": "#d8c060" },
+        "growthTicks": 120,
+        "produce": "wheat"
     }
 }

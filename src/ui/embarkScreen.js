@@ -3,9 +3,14 @@
 // graine aléatoire est tirée et affichée en jeu pour pouvoir la rejouer. Ne construit rien elle-même — elle retourne une configuration que
 // main.js utilise pour bâtir le monde (règle « ui/ n'exprime que des intentions »).
 export class EmbarkScreen {
-    constructor(element, data) {
+    constructor(element, data, biomes = {}) {
         this.element = element;
         this.data = data;
+        // « Au hasard » d'abord (choix par défaut), puis les biomes déclarés en données
+        this.biomes = [
+            { id: 'random', label: 'Au hasard', description: 'Le relief est tiré au sort avec la carte.', default: true },
+            ...Object.entries(biomes).map(([id, biome]) => ({ id, label: biome.label, description: biome.description })),
+        ];
     }
 
     choose() {
@@ -18,6 +23,7 @@ export class EmbarkScreen {
                 const seed = this.element.querySelector('#embark-seed').value.trim();
                 const config = {
                     seed,
+                    biome: this.selected('biome'),
                     profile: this.data.profiles.find((profile) => profile.id === profileId),
                     difficulty: this.data.difficulties.find((difficulty) => difficulty.id === difficultyId),
                 };
@@ -43,6 +49,10 @@ export class EmbarkScreen {
                 <section>
                     <h2>Difficulté</h2>
                     ${this.data.difficulties.map((difficulty) => this.option('difficulty', difficulty)).join('')}
+                </section>
+                <section>
+                    <h2>Biome</h2>
+                    ${this.biomes.map((biome) => this.option('biome', biome)).join('')}
                 </section>
                 <section>
                     <h2>Graine de la carte</h2>
