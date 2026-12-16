@@ -14,8 +14,10 @@ export class DesignationControl {
         infirmary,
         bedrooms,
         recipes,
+        camera,
         onDwarfClick,
     }) {
+        this.camera = camera;
         this.canvas = canvas;
         this.world = world;
         this.terrain = terrain;
@@ -33,6 +35,10 @@ export class DesignationControl {
         this.dragging = false;
 
         canvas.addEventListener('mousedown', (event) => {
+            // seul le bouton gauche désigne ; droit et molette font défiler la caméra
+            if (event.button !== 0) {
+                return;
+            }
             this.dragging = true;
             const tile = this.tileAt(event);
             if (!tile) {
@@ -81,14 +87,16 @@ export class DesignationControl {
         return this.urgent ? 1 : 0;
     }
 
+    // case sous le pointeur : position relative au canvas affiché, convertie par la
+    // caméra (défilement + zoom). La taille d'affichage n'importe pas.
     tileAt(event) {
         const rect = this.canvas.getBoundingClientRect();
-        const x = Math.floor((event.clientX - rect.left) * this.terrain.width / rect.width);
-        const y = Math.floor((event.clientY - rect.top) * this.terrain.height / rect.height);
-        if (x < 0 || x >= this.terrain.width || y < 0 || y >= this.terrain.height) {
+        const screenX = event.clientX - rect.left;
+        const screenY = event.clientY - rect.top;
+        if (screenX < 0 || screenY < 0 || screenX >= rect.width || screenY >= rect.height) {
             return null;
         }
-        return { x, y };
+        return this.camera.screenToTile(screenX, screenY);
     }
 
     apply({ x, y }) {

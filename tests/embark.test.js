@@ -82,3 +82,30 @@ test('embarquement : les défauts reproduisent la partie historique (5 nains, 8 
     assert.equal(world.query('worker').length, 5);
     assert.equal(world.query('food').length, 8);
 });
+
+test('débarquement : sur une grande carte, la colonie débarque groupée près de l eau et de la roche', async () => {
+    const { createRandom } = await import('../src/core/random.js');
+    const { generateTerrain, largestWalkableRegion } = await import('../src/core/terrain.js');
+    const { chooseEmbarkSite } = await import('../src/systems/embarkSetup.js');
+    const near = (terrain, center, kinds, radius) => {
+        for (let y = center.y - radius; y <= center.y + radius; y++) {
+            for (let x = center.x - radius; x <= center.x + radius; x++) {
+                if (x > 0 && y > 0 && x < terrain.width - 1 && y < terrain.height - 1 && kinds.includes(terrain.get(x, y))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+    for (const seed of ['urist', 'bofur', 'dolgrin', 'kili', 'thror']) {
+        const random = createRandom(seed);
+        const terrain = generateTerrain(80, 50, data.tiles, random);
+        const { center, tiles } = chooseEmbarkSite(terrain, largestWalkableRegion(terrain), random);
+        assert.ok(tiles.length >= 25, `${seed} : assez de place pour s installer`);
+        assert.ok(tiles.every(({ x, y }) => Math.max(Math.abs(x - center.x), Math.abs(y - center.y)) <= 4), `${seed} : site groupé`);
+        assert.ok(tiles.every(({ x, y }) => terrain.isWalkable(x, y)));
+        assert.ok(near(terrain, center, ['water'], 12), `${seed} : de l eau à portée`);
+        assert.ok(near(terrain, center, ['wall', 'ore'], 12), `${seed} : de la roche à portée`);
+        assert.ok(center.x >= 8 && center.y >= 8 && center.x < 72 && center.y < 42, `${seed} : à l écart des bords`);
+    }
+});

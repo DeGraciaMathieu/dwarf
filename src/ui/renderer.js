@@ -1,7 +1,8 @@
 import { drawSprite, drawTerrain } from './pixelArt.js';
 
 export class Renderer {
-    constructor(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, tileSize) {
+    constructor(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, tileSize, camera) {
+        this.canvas = canvas;
         this.terrain = terrain;
         this.jobBoard = jobBoard;
         this.stockpiles = stockpiles;
@@ -11,52 +12,100 @@ export class Renderer {
         this.infirmary = infirmary;
         this.bedrooms = bedrooms;
         this.tileSize = tileSize;
+        this.camera = camera;
         this.ctx = canvas.getContext('2d');
-        canvas.width = terrain.width * tileSize;
-        canvas.height = terrain.height * tileSize;
-        this.ctx.imageSmoothingEnabled = false;
+        // terrain pré-rendu hors écran : seules les cases modifiées sont redessinées
+        this.terrainLayer = document.createElement('canvas');
+        this.terrainLayer.width = terrain.width * tileSize;
+        this.terrainLayer.height = terrain.height * tileSize;
+        this.terrainCtx = this.terrainLayer.getContext('2d');
+        this.drawnTiles = null;
+        // le canvas épouse son cadre ; la caméra décide de ce qui y est visible
         const frame = canvas.parentElement;
-        this.resizeObserver = new ResizeObserver(() => {
-            const scale = Math.min(frame.clientWidth / canvas.width, frame.clientHeight / canvas.height);
-            canvas.style.width = `${Math.floor(canvas.width * scale)}px`;
-            canvas.style.height = `${Math.floor(canvas.height * scale)}px`;
-        });
+        this.resizeObserver = new ResizeObserver(() => this.fitToFrame(frame));
         this.resizeObserver.observe(frame);
+        this.fitToFrame(frame);
+    }
+
+    fitToFrame(frame) {
+        const width = Math.max(1, Math.floor(frame.clientWidth));
+        const height = Math.max(1, Math.floor(frame.clientHeight));
+        // ratio entier : chaque pixel de sprite tombe sur des pixels physiques entiers
+        this.pixelRatio = Math.max(1, Math.round(window.devicePixelRatio || 1));
+        this.canvas.width = width * this.pixelRatio;
+        this.canvas.height = height * this.pixelRatio;
+        this.canvas.style.width = `${width}px`;
+        this.canvas.style.height = `${height}px`;
+        this.camera.resize(width, height);
+    }
+
+    // redessine dans le calque les cases dont le type a changé depuis l'image
+    // précédente (creusées, bâties, gelées, ou toute la carte après un chargement)
+    refreshTerrainLayer() {
+        const { terrain, tileSize, terrainCtx } = this;
+        // auto-réparation : une carte d'une autre taille (chargement) recrée le calque
+        if (this.terrainLayer.width !== terrain.width * tileSize || this.terrainLayer.height !== terrain.height * tileSize) {
+            this.terrainLayer.width = terrain.width * tileSize;
+            this.terrainLayer.height = terrain.height * tileSize;
+            this.drawnTiles = null;
+        }
+        this.camera.setMapSize(terrain.width, terrain.height);
+        if (this.drawnTiles === null) {
+            this.drawnTiles = Array.from({ length: terrain.height }, () => new Array(terrain.width).fill(null));
+        }
+        for (let y = 0; y < terrain.height; y++) {
+            const drawnRow = this.drawnTiles[y];
+            for (let x = 0; x < terrain.width; x++) {
+                const kind = terrain.get(x, y);
+                if (drawnRow[x] !== kind) {
+                    drawTerrain(terrainCtx, kind, x, y, tileSize);
+                    drawnRow[x] = kind;
+                }
+            }
+        }
     }
 
     render(world) {
-        const { ctx, terrain, tileSize } = this;
-        for (let y = 0; y < terrain.height; y++) {
-            for (let x = 0; x < terrain.width; x++) {
-                drawTerrain(ctx, terrain.get(x, y), x, y, tileSize);
-            }
-        }
+        const { ctx, terrain, tileSize, camera } = this;
+        this.refreshTerrainLayer();
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#0b1110';
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        // transformation caméra : translation arrondie au pixel pour éviter les coutures
+        const scale = this.pixelRatio * camera.scale;
+        ctx.setTransform(
+            scale,
+            0,
+            0,
+            scale,
+            Math.round(-camera.x * tileSize * scale),
+            Math.round(-camera.y * tileSize * scale)
+        );
+        ctx.drawImage(this.terrainLayer, 0, 0);
+
+        const range = camera.visibleRange();
+        const visible = ({ x, y }) => x >= range.x0 && x <= range.x1 && y >= range.y0 && y <= range.y1;
         ctx.globalAlpha = 0.55;
 
         const stockpileColors = { food: '#3c2a16', materials: '#28321a', pantry: '#2e3410' };
-        for (const { x, y, kind } of this.stockpiles.list()) {
-            ctx.fillStyle = stockpileColors[kind] ?? '#16283c';
-            ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
-        }
-        ctx.fillStyle = '#2e2618';
-        for (const { x, y } of this.farms.list()) {
-            ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
-        }
-        ctx.fillStyle = '#144048';
-        for (const { x, y } of this.fishingSpots.list()) {
-            ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
-        }
-        ctx.fillStyle = '#2a2230';
-        for (const { x, y } of this.graves.list()) {
-            ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
-        }
-        ctx.fillStyle = '#3c1a1a';
-        for (const { x, y } of this.infirmary.list()) {
-            ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
-        }
-        ctx.fillStyle = '#233042';
-        for (const { x, y } of this.bedrooms.list()) {
-            ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
+        const zoneLayers = [
+            [this.stockpiles, (kind) => stockpileColors[kind] ?? '#16283c'],
+            [this.farms, () => '#2e2618'],
+            [this.fishingSpots, () => '#144048'],
+            [this.graves, () => '#2a2230'],
+            [this.infirmary, () => '#3c1a1a'],
+            [this.bedrooms, () => '#233042'],
+        ];
+        for (const [zone, color] of zoneLayers) {
+            for (const tile of zone.list()) {
+                if (!visible(tile)) {
+                    continue;
+                }
+                ctx.fillStyle = color(tile.kind);
+                ctx.fillRect(tile.x * tileSize, tile.y * tileSize, tileSize, tileSize);
+            }
         }
 
         ctx.globalAlpha = 1;
@@ -64,41 +113,27 @@ export class Renderer {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        const designated = new Set(
-            this.jobBoard.jobs
-                .filter((job) => job.type === 'dig' || job.type === 'chop')
-                .map((job) => job.target.y * terrain.width + job.target.x)
-        );
-        const ghosts = new Map(
-            this.jobBoard.jobs
-                .filter((job) => job.ghost)
-                .map((job) => [job.target.y * terrain.width + job.target.x, job.ghost])
-        );
-        const urgent = new Set(
-            this.jobBoard.jobs
-                .filter((job) => (job.priority ?? 0) > 0 && (job.ghost || job.type === 'dig' || job.type === 'chop'))
-                .map((job) => job.target.y * terrain.width + job.target.x)
-        );
-
-        for (let y = 0; y < terrain.height; y++) {
-            for (let x = 0; x < terrain.width; x++) {
-                const index = y * terrain.width + x;
-                const ghost = ghosts.get(index);
-                if (ghost) {
-                    ctx.globalAlpha = 0.65;
-                    drawSprite(ctx, ghost, '#dcb27b', x * tileSize, y * tileSize, tileSize);
-                    ctx.globalAlpha = 1;
-                }
-                if (designated.has(index) || ghost) {
-                    ctx.strokeStyle = urgent.has(index) ? '#ef936d' : '#e6c47f';
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(x * tileSize + 0.5, y * tileSize + 0.5, tileSize - 1, tileSize - 1);
-                }
+        for (const job of this.jobBoard.jobs) {
+            const marked = job.ghost || job.type === 'dig' || job.type === 'chop';
+            if (!marked || !visible(job.target)) {
+                continue;
             }
+            const { x, y } = job.target;
+            if (job.ghost) {
+                ctx.globalAlpha = 0.65;
+                drawSprite(ctx, job.ghost, '#dcb27b', x * tileSize, y * tileSize, tileSize);
+                ctx.globalAlpha = 1;
+            }
+            ctx.strokeStyle = (job.priority ?? 0) > 0 ? '#ef936d' : '#e6c47f';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x * tileSize + 0.5, y * tileSize + 0.5, tileSize - 1, tileSize - 1);
         }
 
         for (const entityId of world.query('position', 'renderable')) {
             const position = world.getComponent(entityId, 'position');
+            if (!visible(position)) {
+                continue;
+            }
             const renderable = world.getComponent(entityId, 'renderable');
             drawSprite(ctx, renderable.glyph, renderable.color, position.x * tileSize, position.y * tileSize, tileSize);
         }

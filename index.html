@@ -53,7 +53,7 @@
                 </div>
             </details>
             <div class="tool-context"><span class="eyebrow">Outil sélectionné</span><strong id="current-tool">Creuser / Couper</strong><button data-priority="urgent" aria-pressed="false">Priorité urgente</button></div>
-            <p class="hint">Cliquez-glissez pour désigner une zone. Cliquez sur un nain pour découvrir son histoire.</p>
+            <p class="hint">Cliquez-glissez pour désigner une zone. Cliquez sur un nain pour découvrir son histoire. Flèches ou ZQSD (WASD) et clic droit glissé pour se déplacer, molette pour zoomer, C pour recentrer.</p>
         </nav>
         <div id="stage">
             <div id="hud"></div>
@@ -63,13 +63,18 @@
                     <button data-speed="1" class="active" title="Vitesse normale" aria-label="Vitesse normale">▶</button>
                     <button data-speed="3" title="Vitesse triple" aria-label="Vitesse triple">3×</button>
                 </div>
+                <div id="camera-controls">
+                    <button id="zoom-out" title="Dézoomer (−)" aria-label="Dézoomer">−</button>
+                    <button id="zoom-in" title="Zoomer (+)" aria-label="Zoomer">+</button>
+                    <button id="recenter" title="Recentrer la vue sur la colonie (C)">Recentrer</button>
+                </div>
                 <div id="session">
                     <button id="save-game" title="Sauvegarder">Sauver</button>
                     <button id="load-game" title="Charger">Charger</button>
                     <button id="show-legend" title="Légende de la colonie">Légende</button>
                 </div>
             </div>
-            <div class="map-frame"><canvas id="game" aria-label="Carte de la colonie : désignez les travaux à la souris">Carte de la colonie</canvas></div>
+            <div class="map-frame"><canvas id="game" aria-label="Carte de la colonie : désignez les travaux à la souris">Carte de la colonie</canvas><canvas id="minimap" aria-label="Mini-carte : cliquez pour déplacer la vue"></canvas></div>
             <p class="map-caption"><span>LA COLONIE</span> Chaque pierre est un commencement.</p>
         </div>
         <aside>

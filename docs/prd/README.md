@@ -96,6 +96,14 @@ Des décisions qui s'entrelacent au-delà de la survie.
 | 36 | [J36 — Niveaux verticaux et cavernes (z-levels)](J36-z-levels.md) | Très fort / Très élevé |
 | — | Élevage & chasse → voir [G22](G22-elevage-chasse.md) · Caravanes & troc → voir [G23](G23-caravanes-troc.md) · Chef-d'œuvre → voir [H27](H27-chef-doeuvre-inspiration.md) | — |
 
+## Lot K — Monde
+
+Agrandir le terrain de jeu avant d'y ajouter de nouvelles mécaniques.
+
+| # | PRD | Impact / Effort |
+|---|-----|-----------------|
+| 37 | [K37 — Carte agrandie et caméra](K37-carte-camera.md) ✅ | Très fort / Moyen |
+
 ## Ordre recommandé
 
 1. **Lot A** en premier — rend le jeu jouable et débogable.

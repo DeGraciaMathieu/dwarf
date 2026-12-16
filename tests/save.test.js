@@ -214,3 +214,16 @@ test('sauvegarde : le réglage d immigration survit au chargement', () => {
     restoreGame(colony, snapshot);
     assert.deepEqual(settings.immigration, { open: false, cap: 6 });
 });
+
+test('sauvegarde : une partie sur une carte d une autre taille se recharge avec ses dimensions', () => {
+    const small = setupColony(openTerrain(40, 25));
+    addDwarf(small.world, 30, 20, { name: 'Ancien' });
+    const snapshot = roundTrip(small);
+
+    const big = setupColony(openTerrain(80, 50));
+    restoreGame(big, snapshot);
+    assert.equal(big.terrain.width, 40);
+    assert.equal(big.terrain.height, 25);
+    big.run(20);
+    assert.equal(big.world.query('worker').length, 1, 'la simulation reprend sans erreur');
+});
