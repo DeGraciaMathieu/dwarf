@@ -38,7 +38,7 @@ auto_invoke: true
 | `tests/save.test.js` | sauvegarde : aller-retour, objets portés, volatils vs hystérésis, reprise de simulation, réglages du joueur (priorités, objectifs), méta (graine, durée), calendrier d'immigration, migration v1, format futur refusé |
 | `tests/seed.test.js` | graine : carte identique à graine égale, partie complète rejouée à l'identique (3000 ticks), graines distinctes → colonies distinctes |
 | `tests/doors.test.js` | portes : marchabilité selon l'allégeance, fabrication en tuile, forteresse étanche |
-| `tests/migrants.test.js` | migrants : conditions d'attractivité, plafond, colonie morte |
+| `tests/migrants.test.js` | migrants : conditions d'attractivité, plafond, colonie morte ; contrôle joueur (C12) : accueil fermé, plafond joueur, réouverture, refus pour famine journalisé (`setupColony(terrain, { migrants: true, immigration: {open, cap} })`) |
 | `tests/starvation.test.js` | inanition : agonie, sauvetage, érosion du moral, deuil des témoins |
 | `tests/invasions.test.js` | vagues de gobelins : rareté/espacement, progression lente, proportionnalité à la population, accalmies, persistance en sauvegarde (spawn aléatoire — `setupColony(terrain, { goblinSpawner: true, random })` injecte un RNG déterministe ; `() => 0.5` neutralise jitter/accalmie/spéciaux) |
 | `tests/bridges.test.js` | ponts : traversée ouverte à tous, réveil des chantiers d'outre-rivière |

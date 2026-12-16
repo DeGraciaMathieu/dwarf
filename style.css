@@ -281,7 +281,8 @@ aside h2 {
     color: #7a8a6a;
 }
 
-#priorities {
+#priorities,
+#immigration {
     margin-bottom: 16px;
     padding: 8px;
     border: 1px solid var(--line);
@@ -308,6 +309,38 @@ aside h2 {
     min-width: 0;
     accent-color: var(--accent);
     cursor: pointer;
+}
+
+#immigration .immigration-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+#immigration .immigration-row + .immigration-row {
+    margin-top: 8px;
+}
+
+#immigration .immigration-label {
+    flex: 1;
+}
+
+#immigration input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent);
+}
+
+#immigration input[type="checkbox"] {
+    accent-color: var(--accent);
+}
+
+#immigration .immigration-cap {
+    min-width: 52px;
+    text-align: right;
+    font-weight: normal;
+    color: var(--accent);
 }
 
 .legend {

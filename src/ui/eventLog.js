@@ -76,6 +76,13 @@ export class EventLog {
         eventBus.on(EVENTS.MIGRANT_ARRIVED, ({ name }) => {
             this.append(`Un migrant est arrivé : ${name} !`, false, true);
         });
+        eventBus.on(EVENTS.MIGRANTS_TURNED_AWAY, ({ reason }) => {
+            this.append(
+                reason === 'closed'
+                    ? 'Des migrants se sont présentés, mais la colonie a fermé ses portes.'
+                    : 'Aucun migrant ne vient : les réserves de nourriture ne font pas envie.'
+            );
+        });
         eventBus.on(EVENTS.DWARF_FLED, ({ entityId }) => {
             this.append(`${dwarfName(entityId)} détale devant un gobelin !`, false, true);
         });
