@@ -157,5 +157,21 @@
         "ingredient": "cookable",
         "workshop": "kitchen",
         "consumable": true
+    },
+    "butcher": {
+        "label": "une carcasse découpée",
+        "craftTicks": 12,
+        "ingredient": "carcass",
+        "workshop": "kitchen",
+        "yieldsFromIngredient": true,
+        "consumable": true
+    },
+    "leatherArmor": {
+        "label": "une armure de cuir",
+        "craftTicks": 14,
+        "produces": "leatherArmor",
+        "ingredient": "leather",
+        "workshop": "carpentry",
+        "consumable": true
     }
 }

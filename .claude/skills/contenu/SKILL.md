@@ -12,11 +12,11 @@ Une définition = `{glyph, color, components: {...}}`. `spawnFromDefinition` (`s
 
 | Fichier | Contient | Chargé par |
 |---|---|---|
-| `creatures.json` | `dwarf` (+ pool `names`, composant `skills` d'aptitudes), archétypes hostiles `goblin`, `brute` (coriace), `archer` (`combat.range`), `chief` (`leader`, aura de dégâts) ; bêtes errantes des événements aléatoires : `wolf`, `boar`, `bear`, et `dragon` (`predator` : cible tout être vivant, énorme santé). Les bêtes portent un `label` FR pour le journal | `main.js` (spawn initial), `goblinSpawnSystem.js`, `migrantSystem.js`, `randomEventSystem.js` |
+| `creatures.json` | `dwarf` (+ pool `names`, composant `skills` d'aptitudes), archétypes hostiles `goblin`, `brute` (coriace), `archer` (`combat.range`), `chief` (`leader`, aura de dégâts) ; bêtes errantes des événements aléatoires : `wolf`, `boar`, `bear`, et `dragon` (`predator` : cible tout être vivant, énorme santé). Les bêtes portent un `label` FR pour le journal ; **gibier** : `deer` — neutre (pas de `hostile`), composant `game {label, carcass}` où `carcass` est une définition d'objet complète (sa propre `carcass {label, yields: [{item, count}]}`) ; tout gibier déclaré est géré par `wildlifeSystem.js` | `main.js` (spawn initial), `goblinSpawnSystem.js`, `migrantSystem.js`, `randomEventSystem.js` |
 | `items.json` | `bread`, `log`, `stone`, `ore`, `mushroom`, `fish`, `beer`, `corpse`, `workshop`, `brewery`, `masonry`, `forge`, `bed`, `brazier`, `door`, `bridge`, `stoneBed`, `stoneDoor`, armes `sword`/`axe`/`spear`, armures `mail`/`plate`/`shield` | `main.js`, systèmes producteurs |
 | `tiles.json` | `floor`, `wall`, `ore`, `tree`, `door`, `water`, `ice` (eau gelée d'hiver, posée par `freezeSystem`), `bridge` — `{glyph, color, walkable, blocksHostiles?}` | `terrain.js`, `renderer.js` |
 | `plants.json` | `mushroom` — `{young, mature, growthTicks}` | `farmSystem.js` |
-| `recipes.json` | ateliers/meubles/équipements — `{label, ghost?, craftTicks, produces, workshop?, installsTile?, site?, ingredient?, consumable?, requires?}` ; `requires: { workshop }` = palier de progression (`recipeGate.js`, lu par steward et `designation.js`) | `craftSystem.js`, `designation.js`, `stewardSystem.js` |
+| `recipes.json` | ateliers/meubles/équipements — `{label, ghost?, craftTicks, produces, workshop?, installsTile?, site?, ingredient?, consumable?, requires?}` ; `requires: { workshop }` = palier de progression (`recipeGate.js`, lu par steward et `designation.js`) ; `yieldsFromIngredient: true` = le rendement vient de l'ingrédient consommé (`<ingredient>.yields`), sans `produces` (modèle : `butcher` découpe une `carcass`) | `craftSystem.js`, `designation.js`, `stewardSystem.js` |
 | `embark.json` | choix d'embarquement : `profiles` (`{id, label, description, default?, dwarves, items: [{item, count}]}`) et `difficulties` (`{id, label, description, default?, resourceMultiplier, waveParams}`) | `main.js` (via `embarkScreen.js` → `embarkSetup.js` et config de `goblinSpawnSystem`) |
 | `events.json` | événements aléatoires : `{firstCheck, checkInterval, jitter, events: [{id, weight, cooldown, conditions, effect}]}` ; `effect.type` ∈ `plague`/`spawnBeast`/`harvestBoon`/`harvestBlight`/`specialArrival`/`caveIn` | `randomEventSystem.js` |
 
@@ -58,6 +58,8 @@ Une définition = `{glyph, color, components: {...}}`. `spawnFromDefinition` (`s
 | `identity` | nom affiché (journal, inspection) — nains uniquement |
 
 ## Procédures
+
+**Ajouter un gibier** : entrée dans `creatures.json` avec `game {label, carcass}` + `health` + `wander` — aucune ligne de code : `wildlifeSystem` le fait apparaître, la zone de chasse le fait traquer, la carcasse se découpe selon ses `yields`.
 
 **Ajouter une créature** : entrée dans `creatures.json` avec les composants voulus (voir table). Hostile : `hostile` + `health` + `combat` — le spawn périodique est propre aux gobelins (`goblinSpawnSystem.js`), à généraliser si besoin. Amicale : `worker` + besoins + `identity` au spawn.
 

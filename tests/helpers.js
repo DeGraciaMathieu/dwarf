@@ -49,6 +49,7 @@ export function setupColony(
         objectives = null,
         priorities = null,
         immigration = undefined,
+        wildlife = false,
         random = Math.random,
     } = {}
 ) {
@@ -61,16 +62,18 @@ export function setupColony(
     const graves = new Zone();
     const infirmary = new Zone();
     const bedrooms = new Zone();
+    const huntingGrounds = new Zone();
     registerSystems(world, {
         terrain,
         jobBoard,
         eventBus: bus,
-        zones: { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms },
+        zones: { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, huntingGrounds },
         data,
         random,
         goblinSpawner: goblinSpawner ? { archetypes: goblinArchetypes() } : null,
         migrants,
         immigration,
+        wildlife,
         randomEvents,
         objectives,
         priorities,
@@ -86,6 +89,7 @@ export function setupColony(
         graves,
         infirmary,
         bedrooms,
+        huntingGrounds,
         terrain,
         run(ticks) {
             for (let i = 0; i < ticks; i++) {

@@ -12,6 +12,7 @@ const TILE_COLORS = {
 };
 const DWARF_COLOR = '#f2d47c';
 const HOSTILE_COLOR = '#e0483a';
+const GAME_COLOR = '#c08a4a';
 const VIEW_COLOR = '#f5e5b7';
 
 export class Minimap {
@@ -89,6 +90,9 @@ export class Minimap {
             ctx.fillStyle = color;
             ctx.fillRect(x * pixelsPerTile - 1, y * pixelsPerTile - 1, pixelsPerTile + 2, pixelsPerTile + 2);
         };
+        for (const entityId of world.query('game', 'position')) {
+            dot(entityId, GAME_COLOR);
+        }
         for (const entityId of world.query('worker', 'position')) {
             dot(entityId, DWARF_COLOR);
         }

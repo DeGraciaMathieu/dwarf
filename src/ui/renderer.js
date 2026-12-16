@@ -1,7 +1,8 @@
 import { drawSprite, drawTerrain } from './pixelArt.js';
 
 export class Renderer {
-    constructor(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, tileSize, camera) {
+    constructor(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, tileSize, camera, huntingGrounds) {
+        this.huntingGrounds = huntingGrounds;
         this.canvas = canvas;
         this.terrain = terrain;
         this.jobBoard = jobBoard;
@@ -97,8 +98,12 @@ export class Renderer {
             [this.graves, () => '#2a2230'],
             [this.infirmary, () => '#3c1a1a'],
             [this.bedrooms, () => '#233042'],
+            [this.huntingGrounds, () => '#3a3a14'],
         ];
         for (const [zone, color] of zoneLayers) {
+            if (!zone) {
+                continue;
+            }
             for (const tile of zone.list()) {
                 if (!visible(tile)) {
                     continue;

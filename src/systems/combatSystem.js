@@ -44,6 +44,12 @@ export class CombatSystem {
                 if (target !== undefined) {
                     this.strike(world, eventBus, dwarfId, target);
                 }
+            } else if (activity === 'work') {
+                // chasse (G22) : le chasseur frappe sa proie dès qu'elle est à portée
+                const job = world.getComponent(dwarfId, 'currentJob')?.job;
+                if (job?.type === 'hunt' && this.inRange(world, dwarfId, job.targetId)) {
+                    this.strike(world, eventBus, dwarfId, job.targetId);
+                }
             } else if (activity === 'brawl') {
                 // rixe entre nains : au poing, l'arme et l'aura de chef ne comptent pas
                 const target = this.targetInRange(world, dwarfId, 'worker');
@@ -69,6 +75,19 @@ export class CombatSystem {
             );
             return distance <= range;
         });
+    }
+
+    inRange(world, attackerId, targetId) {
+        const position = world.getComponent(attackerId, 'position');
+        const targetPosition = world.getComponent(targetId, 'position');
+        if (!targetPosition || !world.getComponent(targetId, 'health')) {
+            return false;
+        }
+        const range = world.getComponent(attackerId, 'combat').range ?? 1;
+        return Math.max(
+            Math.abs(targetPosition.x - position.x),
+            Math.abs(targetPosition.y - position.y)
+        ) <= range;
     }
 
     targetInRange(world, attackerId, targetTag) {

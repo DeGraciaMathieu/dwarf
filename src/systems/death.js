@@ -30,6 +30,17 @@ export function kill(world, eventBus, jobBoard, corpseDefinition, targetId, { ca
             y: position.y,
             cause,
         });
+    } else if (world.getComponent(targetId, 'game')) {
+        // gibier : il laisse sa carcasse (décrite dans sa propre définition de créature)
+        const position = world.getComponent(targetId, 'position');
+        const { carcass, label } = world.getComponent(targetId, 'game');
+        if (position && carcass) {
+            spawnFromDefinition(world, carcass, position);
+        }
+        eventBus.emit(EVENTS.ANIMAL_KILLED, {
+            killerId,
+            label: label ?? 'une bête',
+        });
     } else {
         eventBus.emit(EVENTS.GOBLIN_SLAIN, { killerId });
     }

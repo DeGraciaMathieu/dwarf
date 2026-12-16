@@ -1,6 +1,6 @@
 # PRD G22 — Élevage et chasse
 
-**Lot :** G — Chaîne économique · **Point :** 22 · **Statut :** 🔲 À faire · **Impact / Effort :** Fort / Moyen
+**Lot :** G — Chaîne économique · **Point :** 22 · **Statut :** ✅ Fait — chasse (bétail reporté) · **Impact / Effort :** Fort / Moyen
 
 ## Problème
 
@@ -51,6 +51,15 @@ Introduire des **animaux** : du **gibier sauvage** à chasser en surface (nouvel
 - **Où découper la carcasse.** Recette de découpe dans un atelier existant (cuisine G21 ? menuiserie ?) vs rendu direct viande+cuir à la dépose de la carcasse. Recommandation : recette data dans la cuisine, pour cohérence avec G21.
 - **Bétail dans ce lot ou plus tard.** Livrer d'abord chasse + gibier + carcasse + viande/cuir, puis l'élevage enclos si le besoin se confirme.
 - **Riposte du gibier.** Gibier totalement passif (fuit/ignore) vs riposte faible s'il est frappé. Passif est plus simple et suffisant pour un premier jet.
+
+## Décisions retenues (implémentation)
+
+- **Déclenchement par zone de chasse** (`huntingGrounds`), cohérent avec champs/pêche/tombes : tout gibier qui y entre reçoit un job `hunt`. La chasse est un **type de job** (activité `work`) plutôt qu'une activité dédiée : elle hérite du cycle de vie des jobs (réservation, inaccessible, priorités — catégorie Nourriture). Les coups restent portés par `combatSystem`, comme prévu.
+- **Gibier passif** : le cerf erre, ne riposte pas, n'est jamais visé par les gobelins.
+- **Découpe à la cuisine** par une recette data `butcher` dont le rendement vient de la carcasse (`yieldsFromIngredient`) : cerf → 3 viandes + 1 cuir. Postée automatiquement (une par carcasse) dès qu'une cuisine existe.
+- **Débouché du cuir** : armure de cuir (défense 2) à la menuiserie, pilotable par les objectifs de production.
+- **Faune** : `wildlifeSystem`, plafond proportionnel à la surface, pas d'arrivée en hiver.
+- **Bétail** : reporté à un PRD ultérieur.
 
 ## Critères d'acceptation
 

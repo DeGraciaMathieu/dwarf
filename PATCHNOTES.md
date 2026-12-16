@@ -2,6 +2,14 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — La saison de la chasse
+
+- **Des cerfs peuplent la surface** : une petite harde s'installe dès l'arrivée, puis de nouvelles bêtes viennent par les bords (jamais en hiver). Ils sont paisibles, et les gobelins les ignorent.
+- **Nouvelle zone « Chasse »** (catégorie **Zones**) : tout gibier qui y entre est traqué par un nain, qui l'abat et laisse une **carcasse**. « Kili a abattu un cerf. » Un nain armé va plus vite.
+- **La cuisine découpe les carcasses** : chaque cerf donne **trois pièces de viande** (qui se mangent crues ou se cuisinent en plat) et **un cuir**.
+- **Armure de cuir** : la menuiserie en fabrique avec le cuir (défense 2). Elle est réglable dans les **Objectifs de production**, et les nains l'enfilent d'eux-mêmes.
+- La chasse compte comme un travail de **Nourriture** dans les **Priorités de travail**. Sur la mini-carte, le gibier apparaît en brun.
+
 ## 2026-12-16 — Une montagne quatre fois plus grande
 
 - **La carte passe de 40×25 à 80×50 cases** : plus de montagne à percer, plus de rivières, de lacs, de bosquets et de grottes, et des gobelins qui viennent de plus loin.

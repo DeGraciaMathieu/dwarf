@@ -45,7 +45,7 @@ async function main() {
     const toolGlyphs = {
         designate: 'γ', fishing: 'α', demolish: '†', build: '#',
         stockpile: 'Π', 'stockpile:food': '%', 'stockpile:materials': '=',
-        'stockpile:pantry': 'Ω', farm: '♠', grave: '†', infirmary: 'δ', bedroom: 'Ξ',
+        'stockpile:pantry': 'Ω', farm: '♠', grave: '†', hunting: 'c', infirmary: 'δ', bedroom: 'Ξ',
     };
     document.querySelectorAll('[data-tool]').forEach((button) => {
         const icon = document.createElement('canvas');
@@ -76,8 +76,9 @@ async function main() {
         graves: new Zone(),
         infirmary: new Zone(),
         bedrooms: new Zone(),
+        huntingGrounds: new Zone(),
     };
-    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms } = zones;
+    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, huntingGrounds } = zones;
     // réglages du joueur (intentions) : lus par les systèmes, écrits par l'UI, sauvegardés
     const settings = {
         priorities: defaultPriorities(),
@@ -98,6 +99,7 @@ async function main() {
             waveParams: embarkConfig.difficulty.waveParams,
         },
         migrants: true,
+        wildlife: true,
         immigration,
         randomEvents: { table: events, definitions: { creatures, plant: plants.mushroom } },
         objectives,
@@ -110,7 +112,7 @@ async function main() {
 
     const canvas = document.getElementById('game');
     const camera = new Camera(terrain.width, terrain.height, TILE_SIZE);
-    const renderer = new Renderer(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, TILE_SIZE, camera);
+    const renderer = new Renderer(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, TILE_SIZE, camera, huntingGrounds);
     const minimap = new Minimap(document.getElementById('minimap'), terrain, camera);
     // barycentre des nains vivants (repli : le site de débarquement)
     const colonyCenter = () => {
@@ -156,6 +158,7 @@ async function main() {
         graves,
         infirmary,
         bedrooms,
+        huntingGrounds,
         recipes,
         camera,
         onDwarfClick: (x, y) => inspection.selectAt(x, y),

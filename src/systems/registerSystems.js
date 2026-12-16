@@ -8,6 +8,8 @@ import { IntoxicationSystem } from './intoxicationSystem.js';
 import { GoblinSpawnSystem } from './goblinSpawnSystem.js';
 import { MigrantSystem } from './migrantSystem.js';
 import { RandomEventSystem } from './randomEventSystem.js';
+import { WildlifeSystem, gameDefinitions } from './wildlifeSystem.js';
+import { HuntSystem } from './huntSystem.js';
 import { StewardSystem } from './stewardSystem.js';
 import { ThreatField } from './threatField.js';
 import { ArbiterSystem } from './arbiterSystem.js';
@@ -83,10 +85,11 @@ export function registerSystems(world, {
     migrants = false,
     immigration = undefined,
     randomEvents = null,
+    wildlife = false,
     objectives = null,
     priorities = null,
 }) {
-    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms } = zones;
+    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, huntingGrounds } = zones;
     const { items, plants, recipes, creatures } = data;
     const systems = {};
     const add = (system) => {
@@ -110,6 +113,9 @@ export function registerSystems(world, {
     }
     if (randomEvents) {
         add(new RandomEventSystem(terrain, randomEvents.table, randomEvents.definitions, random));
+    }
+    if (wildlife) {
+        add(new WildlifeSystem(terrain, gameDefinitions(creatures), random));
     }
     if (objectives) {
         add(new StewardSystem(jobBoard, recipes, items, objectives));
@@ -138,6 +144,9 @@ export function registerSystems(world, {
     add(new DemolishSystem(jobBoard, terrain));
     add(new FarmSystem(jobBoard, terrain, farms, plants.mushroom, items.mushroom));
     add(new FishSystem(jobBoard, terrain, fishingSpots, items.fish));
+    if (huntingGrounds) {
+        add(new HuntSystem(jobBoard, terrain, huntingGrounds));
+    }
     // après tous les exécutants : l'XP du tick est convertie en niveaux
     add(new SkillSystem());
     add(new HostileSystem(terrain));

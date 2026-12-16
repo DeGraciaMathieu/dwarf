@@ -18,6 +18,7 @@ function seededGame(seed) {
     const colony = setupColony(terrain, {
         goblinSpawner: true,
         migrants: true,
+        wildlife: true,
         randomEvents: { table: data.events, definitions: eventDefinitions() },
         random,
     });

@@ -206,5 +206,29 @@
             "brewable": {},
             "cookable": {}
         }
+    },
+    "meat": {
+        "glyph": "m",
+        "color": "#c0605a",
+        "components": {
+            "food": { "nutrition": 70 },
+            "item": {},
+            "cookable": {}
+        }
+    },
+    "leather": {
+        "glyph": "l",
+        "color": "#a87a4a",
+        "components": {
+            "item": {},
+            "leather": {}
+        }
+    },
+    "leatherArmor": {
+        "glyph": "{",
+        "color": "#a87a4a",
+        "components": {
+            "armor": { "defense": 2 }
+        }
     }
 }

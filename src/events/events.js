@@ -14,6 +14,8 @@ export const EVENTS = {
     ITEM_STORED: 'item.stored',
     CROP_HARVESTED: 'crop.harvested',
     FISH_CAUGHT: 'fish.caught',
+    ANIMAL_KILLED: 'animal.killed',
+    WILDLIFE_ARRIVED: 'wildlife.arrived',
     GOBLIN_ARRIVED: 'goblin.arrived',
     MIGRANT_ARRIVED: 'migrant.arrived',
     MIGRANTS_TURNED_AWAY: 'migrants.turned-away',

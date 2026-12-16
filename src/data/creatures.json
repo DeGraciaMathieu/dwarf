@@ -106,5 +106,31 @@
             "leader": { "damage": 1 },
             "wander": {}
         }
+    },
+    "deer": {
+        "glyph": "c",
+        "color": "#a8743f",
+        "label": "un cerf",
+        "components": {
+            "game": {
+                "label": "un cerf",
+                "carcass": {
+                    "glyph": "x",
+                    "color": "#9a4a3a",
+                    "components": {
+                        "item": {},
+                        "carcass": {
+                            "label": "une carcasse de cerf",
+                            "yields": [
+                                { "item": "meat", "count": 3 },
+                                { "item": "leather", "count": 1 }
+                            ]
+                        }
+                    }
+                }
+            },
+            "health": { "value": 8, "max": 8 },
+            "wander": {}
+        }
     }
 }

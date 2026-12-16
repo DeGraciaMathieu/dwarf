@@ -59,6 +59,10 @@ export class CraftSystem {
         if (currentJob.progress < recipe.craftTicks) {
             return;
         }
+        if (recipe.yieldsFromIngredient) {
+            this.yieldFromIngredient(world, eventBus, entityId, currentJob, carrying.itemId, workshopPosition, recipe);
+            return;
+        }
         world.destroyEntity(carrying.itemId);
         const productId = this.createProduct(world, this.itemDefinitions[recipe.produces]);
         this.tryMasterwork(world, eventBus, entityId, productId, recipe);
@@ -76,6 +80,23 @@ export class CraftSystem {
         world.addComponent(entityId, 'carrying', { itemId: productId });
         currentJob.job.producedId = productId;
         currentJob.path = null;
+    }
+
+    // découpe (G22) : le rendement est porté par l'ingrédient lui-même (`carcass.yields`),
+    // pour qu'un nouveau gibier ne demande qu'une entrée de données
+    yieldFromIngredient(world, eventBus, entityId, currentJob, materialId, workshopPosition, recipe) {
+        const yields = world.getComponent(materialId, recipe.ingredient)?.yields ?? [];
+        world.destroyEntity(materialId);
+        world.removeComponent(entityId, 'carrying');
+        for (const { item, count } of yields) {
+            for (let i = 0; i < count; i++) {
+                const productId = this.createProduct(world, this.itemDefinitions[item]);
+                world.addComponent(productId, 'position', { x: workshopPosition.x, y: workshopPosition.y });
+            }
+        }
+        this.jobBoard.complete(currentJob.job);
+        world.removeComponent(entityId, 'currentJob');
+        eventBus.emit(EVENTS.ITEM_CRAFTED, { entityId, label: recipe.label });
     }
 
     // H27 : un artisan qualifié peut se surpasser sur une arme ou une armure. Le tirage
