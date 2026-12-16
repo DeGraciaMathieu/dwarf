@@ -2,6 +2,13 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Maître de son immigration
+
+- **Nouveau panneau « Immigration »** : la case **Accueillir les migrants** ouvre ou ferme la colonie, et le curseur **Population souhaitée** (1 à 12 nains) plafonne la croissance.
+- **Le journal explique les refus** : « Des migrants se sont présentés, mais la colonie a fermé ses portes. » ou « Aucun migrant ne vient : les réserves de nourriture ne font pas envie. »
+- **Rouvrir les portes suffit** : les arrivées reprennent au rendez-vous suivant, dans la limite du plafond choisi.
+- Le réglage est conservé par **Sauver / Charger**.
+
 ## 2026-12-16 — Des parties qui se rejouent, des sauvegardes qui n'oublient rien
 
 - **Graine de carte** : l'écran **Fonder une colonie** propose un champ **Graine de la carte**. Même graine, même profil et même difficulté donnent la même montagne, les mêmes fondateurs et le même enchaînement de vagues, de migrants et d'événements. Laissé vide, une graine est tirée au hasard.

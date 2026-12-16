@@ -1,6 +1,6 @@
 # PRD C12 — Contrôle de l'immigration
 
-**Lot :** C — Contrôle joueur · **Point :** 12 · **Statut :** À faire · **Impact / Effort :** Moyen / Faible
+**Lot :** C — Contrôle joueur · **Point :** 12 · **Statut :** ✅ Fait (réglage partagé `immigration {open, cap}` comme les objectifs ; refus journalisés `migrants.turned-away` pour famine ou accueil fermé ; plafond joueur silencieux) · **Impact / Effort :** Moyen / Faible
 
 ## Problème
 

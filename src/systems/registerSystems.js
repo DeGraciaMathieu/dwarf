@@ -80,6 +80,7 @@ export function registerSystems(world, {
     random = Math.random,
     goblinSpawner = null,
     migrants = false,
+    immigration = undefined,
     randomEvents = null,
     objectives = null,
     priorities = null,
@@ -104,7 +105,7 @@ export function registerSystems(world, {
         );
     }
     if (migrants) {
-        add(new MigrantSystem(terrain, creatures.dwarf, random));
+        add(new MigrantSystem(terrain, creatures.dwarf, random, immigration));
     }
     if (randomEvents) {
         add(new RandomEventSystem(terrain, randomEvents.table, randomEvents.definitions, random));

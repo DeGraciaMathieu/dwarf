@@ -48,6 +48,7 @@ export function setupColony(
         randomEvents = null,
         objectives = null,
         priorities = null,
+        immigration = undefined,
         random = Math.random,
     } = {}
 ) {
@@ -69,6 +70,7 @@ export function setupColony(
         random,
         goblinSpawner: goblinSpawner ? { archetypes: goblinArchetypes() } : null,
         migrants,
+        immigration,
         randomEvents,
         objectives,
         priorities,

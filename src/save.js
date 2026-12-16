@@ -35,8 +35,8 @@ const ZONE_KEYS = [
     ['bedrooms', 'bedrooms'],
 ];
 
-// `game.settings` (facultatif) : réglages du joueur — `priorities` (objet) et
-// `objectives` (tableau). `meta` : informations hors simulation (graine, durée).
+// `game.settings` (facultatif) : réglages du joueur — `priorities` (objet),
+// `objectives` (tableau) et `immigration` ({open, cap}). `meta` : informations hors simulation (graine, durée).
 export function serializeGame(game, meta = {}) {
     const { world, terrain, jobBoard } = game;
     const components = {};
@@ -78,6 +78,7 @@ function serializeSettings(settings) {
         priorities: { ...settings.priorities },
         // le `status` d'un objectif est une restitution recalculée à chaque tick
         objectives: settings.objectives.map(({ recipe, target }) => ({ recipe, target })),
+        immigration: settings.immigration ? { ...settings.immigration } : undefined,
     };
 }
 
@@ -125,6 +126,9 @@ function restoreSettings(settings, saved) {
         return;
     }
     Object.assign(settings.priorities, saved.priorities ?? {});
+    if (settings.immigration && saved.immigration) {
+        Object.assign(settings.immigration, saved.immigration);
+    }
     for (const objective of settings.objectives) {
         const match = saved.objectives?.find((entry) => entry.recipe === objective.recipe);
         objective.target = match?.target ?? 0;

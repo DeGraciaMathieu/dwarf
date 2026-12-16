@@ -10,6 +10,7 @@ import { registerSystems, goblinArchetypes } from './systems/registerSystems.js'
 import { defaultPriorities } from './systems/workPriorities.js';
 import { defaultObjectives } from './systems/stewardSystem.js';
 import { populateColony } from './systems/embarkSetup.js';
+import { defaultImmigration, MAX_POPULATION } from './systems/migrantSystem.js';
 import { createRandom, randomSeedText } from './core/random.js';
 import { Renderer } from './ui/renderer.js';
 import { EventLog } from './ui/eventLog.js';
@@ -18,6 +19,7 @@ import { InspectionPanel } from './ui/inspectionPanel.js';
 import { ObjectivesPanel } from './ui/objectivesPanel.js';
 import { LegendPanel } from './ui/legendPanel.js';
 import { PrioritiesPanel } from './ui/prioritiesPanel.js';
+import { ImmigrationPanel } from './ui/immigrationPanel.js';
 import { EmbarkScreen } from './ui/embarkScreen.js';
 import { Hud } from './ui/hud.js';
 import { drawSprite } from './ui/pixelArt.js';
@@ -77,8 +79,9 @@ async function main() {
     const settings = {
         priorities: defaultPriorities(),
         objectives: defaultObjectives(),
+        immigration: defaultImmigration(),
     };
-    const { priorities, objectives } = settings;
+    const { priorities, objectives, immigration } = settings;
 
     const { goblinSpawn } = registerSystems(world, {
         terrain,
@@ -92,6 +95,7 @@ async function main() {
             waveParams: embarkConfig.difficulty.waveParams,
         },
         migrants: true,
+        immigration,
         randomEvents: { table: events, definitions: { creatures, plant: plants.mushroom } },
         objectives,
         priorities,
@@ -111,6 +115,7 @@ async function main() {
     const inspection = new InspectionPanel(document.getElementById('inspection'), world, bedrooms);
     const objectivesPanel = new ObjectivesPanel(document.getElementById('objectives'), objectives, recipes);
     const prioritiesPanel = new PrioritiesPanel(document.getElementById('priorities'), priorities);
+    const immigrationPanel = new ImmigrationPanel(document.getElementById('immigration'), immigration, MAX_POPULATION);
     const legendPanel = new LegendPanel(document.getElementById('legend'), world);
     const hud = new Hud(document.getElementById('hud'), world, jobBoard, goblinSpawn, seed);
     new DesignationControl({
@@ -165,6 +170,7 @@ async function main() {
             return;
         }
         prioritiesPanel.refresh();
+        immigrationPanel.refresh();
         eventLog.append('Partie chargée.');
     });
 

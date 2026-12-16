@@ -202,3 +202,15 @@ test('sauvegarde : un format plus récent que le jeu est refusé sans corrompre 
     assert.throws(() => restoreGame(colony, snapshot), /plus récent/);
     assert.equal(colony.world.getComponent(dwarf, 'identity').name, 'Urist');
 });
+
+test('sauvegarde : le réglage d immigration survit au chargement', () => {
+    const settings = { priorities: defaultPriorities(), objectives: defaultObjectives(), immigration: { open: true, cap: 12 } };
+    const colony = { ...setupColony(openTerrain(10, 3), { migrants: true, immigration: settings.immigration }), settings };
+    settings.immigration.open = false;
+    settings.immigration.cap = 6;
+    const snapshot = roundTrip(colony);
+    settings.immigration.open = true;
+    settings.immigration.cap = 12;
+    restoreGame(colony, snapshot);
+    assert.deepEqual(settings.immigration, { open: false, cap: 6 });
+});

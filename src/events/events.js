@@ -16,6 +16,7 @@ export const EVENTS = {
     FISH_CAUGHT: 'fish.caught',
     GOBLIN_ARRIVED: 'goblin.arrived',
     MIGRANT_ARRIVED: 'migrant.arrived',
+    MIGRANTS_TURNED_AWAY: 'migrants.turned-away',
     DWARF_FLED: 'dwarf.fled',
     DWARF_ENGAGED: 'dwarf.engaged',
     DWARF_INJURED: 'dwarf.injured',

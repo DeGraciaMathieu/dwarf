@@ -29,7 +29,7 @@ Convention de nommage : `<Lot><NN>-slug.md`.
 |---|-----|-----------------|
 | 10 | [C10 — Priorité de jobs](C10-priorite-jobs.md) | Fort / Moyen |
 | 11 | [C11 — Spécialisation et aptitudes](C11-specialisation-aptitudes.md) | Fort / Moyen |
-| 12 | [C12 — Contrôle de l'immigration](C12-controle-immigration.md) | Moyen / Faible |
+| 12 | [C12 — Contrôle de l'immigration](C12-controle-immigration.md) ✅ | Moyen / Faible |
 
 ## Lot D — Robustesse
 
