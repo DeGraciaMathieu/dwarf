@@ -15,6 +15,8 @@ const EFFECTS = {
     restedInRoom: 18,
     victory: 15,
     masterwork: 20,
+    mandateFulfilled: 10,
+    mandateFailed: -10,
     buried: 8,
     injured: -10,
     wounded: -20,
@@ -39,6 +41,8 @@ const THOUGHT_TTL = {
     restedInRoom: 500,
     victory: 400,
     masterwork: 800,
+    mandateFulfilled: 900,
+    mandateFailed: 900,
     buried: 400,
     injured: 300,
     wounded: 500,
@@ -74,6 +78,8 @@ export const THOUGHT_LABELS = {
     restedInRoom: 'a dormi dans une belle chambre',
     victory: 'a terrassé un ennemi',
     masterwork: "est fier d'un chef-d'œuvre",
+    mandateFulfilled: 'a honoré le mandat du chef',
+    mandateFailed: 'subit la colère du chef',
     buried: 'a rendu hommage à un mort',
     injured: 'a encaissé des coups',
     wounded: 'a été grièvement blessé',
@@ -96,6 +102,9 @@ export class MoraleSystem {
         eventBus.on(EVENTS.DWARF_WOKE, ({ entityId, rested, inBed, roomQuality }) =>
             this.pending.push({ type: 'woke', entityId, rested, inBed, roomQuality })
         );
+        // verdict d'un mandat (J35) : toute la colonie le ressent
+        eventBus.on(EVENTS.MANDATE_FULFILLED, () => this.pending.push({ type: 'mandateFulfilled', everyone: true }));
+        eventBus.on(EVENTS.MANDATE_FAILED, () => this.pending.push({ type: 'mandateFailed', everyone: true }));
         eventBus.on(EVENTS.GOBLIN_SLAIN, ({ killerId }) =>
             this.pending.push({ type: 'victory', entityId: killerId })
         );
@@ -208,6 +217,12 @@ export class MoraleSystem {
     }
 
     apply(world, event) {
+        if (event.everyone) {
+            for (const entityId of world.query('worker', 'morale')) {
+                this.remember(world, entityId, event.type, EFFECTS[event.type]);
+            }
+            return;
+        }
         if (event.type === 'death') {
             for (const entityId of world.query('morale', 'position')) {
                 const position = world.getComponent(entityId, 'position');

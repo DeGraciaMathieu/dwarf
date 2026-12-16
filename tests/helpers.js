@@ -54,6 +54,7 @@ export function setupColony(
         wildlife = false,
         caravan = null,
         military = null,
+        governance = false,
         random = Math.random,
     } = {}
 ) {
@@ -81,6 +82,7 @@ export function setupColony(
         wildlife,
         caravan,
         military,
+        governance,
         randomEvents,
         objectives,
         priorities,

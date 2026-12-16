@@ -1,6 +1,6 @@
 # PRD J35 — Gouvernance — chef et mandats
 
-**Lot :** J — Profondeur · **Point :** 35 · **Statut :** 🔲 À faire · **Impact / Effort :** Moyen / Moyen
+**Lot :** J — Profondeur · **Point :** 35 · **Statut :** ✅ Fait · **Impact / Effort :** Moyen / Moyen
 
 ## Problème
 La colonie est un ensemble plat de travailleurs. Chaque nain porte une `identity {name}`, mais aucun rôle collectif ni contrainte politique n'existe. La production est pilotée uniquement par le joueur via le tableau `objectives` de `main.js` : `stewardSystem.js` réconcilie les recettes marquées `consumable` (compare stock/cible, poste ou annule des jobs `craft`, restitue les blocages) et `ui/objectivesPanel.js` laisse le joueur régler les cibles. Rien ne pousse la colonie de l'intérieur : pas de figure qui impose un objectif avec une échéance, pas de conséquence collective à la réussite ou à l'échec. Le moral (`moraleSystem.js`, pile `thoughts` + table `EFFECTS`, crise de rage via `tantrumSystem.js`) ne reçoit aucun signal d'ordre politique.
@@ -43,6 +43,13 @@ Introduire une couche de gouvernance minimale : un **chef** (rôle attribué à 
 ## Décision à trancher avant implémentation
 - **Un chef unique vs plusieurs rôles** : se limiter à un seul chef (un composant `role`/`noble` au plus) au premier jet, ou prévoir dès maintenant plusieurs rôles distincts.
 - **Comment le mandat est imposé et surveillé** : échéance en **ticks** (compteur, comme les systèmes existants) ou en **saisons** (`seasonSystem`) ; et si un mandat échoué se contente d'une pénalité morale ou déclenche aussi une justice simple sur les dégâts de crise (`tantrumSystem.js`).
+
+## Décisions retenues (implémentation)
+
+- **Chef unique**, nommé automatiquement : le nain le plus sociable, dès 3 nains ; un successeur est nommé s'il meurt. Pas d'élection ni de destitution.
+- **Mandat** : 2 à 4 pièces de plus d'une recette déjà réalisable (atelier présent), échéance de 1200 ticks (deux saisons) ; premier mandat après 1200 ticks, puis un toutes les 1800 ticks après le verdict.
+- **Branchement** : le mandat vit dans le singleton `governance` et est reflété chaque tick sur `objective.mandate` ; l'intendant vise `max(cible du joueur, cible du mandat)`.
+- **Conséquence** : pensée collective (+10 / −10) ; pas de justice.
 
 ## Critères d'acceptation
 - Un nain peut porter le rôle de chef ; en l'absence de chef, aucun mandat n'est émis et la colonie fonctionne normalement.

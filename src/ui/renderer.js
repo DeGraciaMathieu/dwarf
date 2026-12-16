@@ -184,6 +184,7 @@ export class Renderer {
             this.drawHealthBar(world, entityId, x, y);
             this.drawMoraleDot(world, entityId, x, y);
             this.drawSoldierFlag(world, entityId, x, y);
+            this.drawChiefCrown(world, entityId, x, y);
         }
     }
 
@@ -199,6 +200,19 @@ export class Renderer {
         ctx.fillRect(x + 2, y + 1, width, 3);
         ctx.fillStyle = ratio > 0.5 ? '#5ac05a' : ratio > 0.25 ? '#c0a030' : '#c05030';
         ctx.fillRect(x + 2, y + 1, width * ratio, 3);
+    }
+
+    // petite couronne dorée au-dessus du chef (J35)
+    drawChiefCrown(world, entityId, x, y) {
+        if (!world.getComponent(entityId, 'chief')) {
+            return;
+        }
+        const { ctx } = this;
+        ctx.fillStyle = '#f2c14e';
+        ctx.fillRect(x + 6, y, 8, 2);
+        ctx.fillRect(x + 6, y - 2, 2, 2);
+        ctx.fillRect(x + 9, y - 2, 2, 2);
+        ctx.fillRect(x + 12, y - 2, 2, 2);
     }
 
     // fanion rouge au-dessus d'un soldat (J32)

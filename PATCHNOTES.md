@@ -2,6 +2,12 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Un chef et ses mandats
+
+- **La colonie se donne un chef** dès qu'elle compte trois nains : le plus sociable. « Dagna est désigné chef de la colonie. » Une petite couronne dorée le signale sur la carte, et sa fiche l'indique. S'il meurt, un autre lui succède.
+- **Le chef impose des mandats** : « Dagna exige 2 × une bière d'ici 4 minutes. » Le mandat s'affiche en doré sous l'objectif de production concerné, avec le décompte, et les nains s'y mettent d'eux-mêmes.
+- **Honorer ou décevoir** : un mandat rempli à temps réjouit toute la colonie, un mandat manqué la démoralise. Le chef n'exige que ce que la colonie sait fabriquer.
+
 ## 2026-12-16 — Quatre terres à coloniser
 
 - **Choisissez votre biome à l'embarquement**, ou laissez faire le hasard :

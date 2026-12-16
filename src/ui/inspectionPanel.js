@@ -144,7 +144,11 @@ export class InspectionPanel {
             return '';
         }
         const enlisted = this.military.soldiers.includes(this.selectedId);
+        const chief = this.world.getComponent(this.selectedId, 'chief')
+            ? '<p class="chief-badge">Chef de la colonie</p>'
+            : '';
         return `<div class="section enlistment">
+            ${chief}
             ${enlisted ? '<p class="soldier-badge">Soldat de la milice</p>' : ''}
             <button data-enlist>${enlisted ? 'Rendre à la vie civile' : 'Enrôler comme soldat'}</button>
         </div>`;
