@@ -14,6 +14,7 @@ import { CaravanSystem } from './caravanSystem.js';
 import { MilitarySystem } from './militarySystem.js';
 import { GarrisonSystem } from './garrisonSystem.js';
 import { TrapSystem } from './trapSystem.js';
+import { GovernanceSystem } from './governanceSystem.js';
 import { StewardSystem } from './stewardSystem.js';
 import { ThreatField } from './threatField.js';
 import { ArbiterSystem } from './arbiterSystem.js';
@@ -94,6 +95,7 @@ export function registerSystems(world, {
     objectives = null,
     priorities = null,
     military = null,
+    governance = false,
 }) {
     const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, huntingGrounds, barracks } = zones;
     const { items, plants, recipes, creatures } = data;
@@ -127,6 +129,10 @@ export function registerSystems(world, {
         systems.caravan = add(
             new CaravanSystem(terrain, jobBoard, stockpiles, { table: caravan, merchant: creatures.merchant, items }, random)
         );
+    }
+    // avant l'intendant : le mandat émis est réconcilié dans le même tick
+    if (governance && objectives) {
+        add(new GovernanceSystem(objectives, recipes, random));
     }
     if (objectives) {
         add(new StewardSystem(jobBoard, recipes, items, objectives));

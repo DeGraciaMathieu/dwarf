@@ -30,7 +30,9 @@ export class StewardSystem {
         const pending = this.jobBoard.jobs.filter(
             (job) => job.type === 'craft' && job.recipe === objective.recipe
         );
-        const gap = objective.target - stock - pending.length;
+        // un mandat du chef (J35) relève temporairement la cible fixée par le joueur
+        const target = Math.max(objective.target, objective.mandate?.target ?? 0);
+        const gap = target - stock - pending.length;
         // donnée de restitution pour l'UI, réécrite intégralement à chaque tick
         const locked = gap > 0 ? missingRequirement(world, recipe) : null;
         if (locked) {

@@ -170,6 +170,23 @@ export class EventLog {
         eventBus.on(EVENTS.WILDLIFE_ARRIVED, ({ label }) => {
             this.append(`${label[0].toUpperCase()}${label.slice(1)} s'aventure sur vos terres.`);
         });
+        eventBus.on(EVENTS.CHIEF_APPOINTED, ({ entityId }) => {
+            this.append(`${dwarfName(entityId)} est désigné chef de la colonie.`, false, true);
+        });
+        eventBus.on(EVENTS.MANDATE_ISSUED, ({ chiefId, label, quantity, ticks }) => {
+            const minutes = Math.round(ticks / 5 / 60);
+            this.append(
+                `${dwarfName(chiefId)} exige ${quantity} × ${label} d'ici ${minutes} minutes (voir Objectifs de production).`,
+                false,
+                true
+            );
+        });
+        eventBus.on(EVENTS.MANDATE_FULFILLED, ({ label }) => {
+            this.append(`Mandat honoré (${label}) : le chef est satisfait, la colonie aussi.`, false, true);
+        });
+        eventBus.on(EVENTS.MANDATE_FAILED, ({ label }) => {
+            this.append(`Mandat manqué (${label}) : le chef fulmine et le moral s'en ressent.`, true, true);
+        });
         eventBus.on(EVENTS.SOLDIER_ENLISTED, ({ entityId }) => {
             this.append(`${dwarfName(entityId)} rejoint la milice.`, false, true);
         });

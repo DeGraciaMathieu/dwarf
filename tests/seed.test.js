@@ -4,6 +4,7 @@ import { createRandom } from '../src/core/random.js';
 import { generateTerrain, largestWalkableRegion } from '../src/core/terrain.js';
 import { populateColony } from '../src/systems/embarkSetup.js';
 import { serializeGame } from '../src/save.js';
+import { defaultObjectives } from '../src/systems/stewardSystem.js';
 import { data, setupColony, eventDefinitions, EVENTS } from './helpers.js';
 
 const embarkConfig = () => ({
@@ -20,6 +21,8 @@ function seededGame(seed, { sated = false } = {}) {
         migrants: true,
         wildlife: true,
         caravan: data.caravan,
+        objectives: defaultObjectives(),
+        governance: true,
         randomEvents: { table: data.events, definitions: eventDefinitions() },
         random,
     });

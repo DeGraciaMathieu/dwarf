@@ -70,7 +70,19 @@ export class ObjectivesPanel {
                 <button data-action="increment" data-index="${index}">+</button>
             </div>
             ${note ? `<p class="${noteClass}">${note}</p>` : ''}
+            ${this.mandateNote(objective, stock)}
         `;
+    }
+
+    // mandat du chef (J35) : cible imposée et temps restant (lecture seule)
+    mandateNote(objective, stock) {
+        const mandate = objective.mandate;
+        if (!mandate) {
+            return '';
+        }
+        const seconds = Math.max(0, Math.ceil(mandate.ticksLeft / 5));
+        const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+        return `<p class="objective-mandate">Mandat du chef : ${stock} / ${mandate.target} avant ${clock}</p>`;
     }
 
     blockerNote(status) {

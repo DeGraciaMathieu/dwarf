@@ -115,6 +115,7 @@ async function main() {
         objectives,
         priorities,
         military,
+        governance: true,
     });
 
     const site = chooseEmbarkSite(terrain, spawnRegion, random);

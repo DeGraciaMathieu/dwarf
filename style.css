@@ -419,3 +419,5 @@ aside h2 {
 .enlistment button { margin-top: 6px; background: #202b25; color: #b9c7b9; border: 1px solid var(--line); border-radius: 3px; padding: 5px 10px; cursor: pointer; }
 .enlistment button:hover { border-color: var(--accent); }
 .soldier-badge { margin: 0; color: #e0806a; }
+.chief-badge { margin: 0 0 4px; color: #f2c14e; }
+#objectives .objective-mandate { margin: 4px 0 0; font-size: 11px; color: #f2c14e; }
