@@ -1,5 +1,8 @@
 const LOW_MORALE_EFFORT = 0.5;
 const DRUNK_EFFORT = 0.5;
+// santé durable (J34) : un malade travaille au ralenti, une séquelle pèse un peu
+const ILL_EFFORT = 0.6;
+const SCAR_EFFORT = 0.85;
 const SKILL_BONUS_PER_LEVEL = 0.3;
 const SPECIALIST_LEVEL = 2;
 
@@ -35,11 +38,13 @@ export const SKILL_BY_JOB = {
 
 export const SKILL_CATEGORIES = [...new Set(Object.values(SKILL_BY_JOB))];
 
-// effort de travail = malus de moral × malus d'ivresse × bonus d'aptitude (cumulables)
+// effort de travail = moral × ivresse × maladie × séquelle × aptitude (cumulables)
 export function workEffort(world, entityId, jobType) {
     const moraleFactor = lowMorale(world, entityId) ? LOW_MORALE_EFFORT : 1;
     const drunkFactor = world.getComponent(entityId, 'drunk') ? DRUNK_EFFORT : 1;
-    return moraleFactor * drunkFactor * skillFactor(world, entityId, jobType);
+    const illFactor = world.getComponent(entityId, 'condition') ? ILL_EFFORT : 1;
+    const scarFactor = world.getComponent(entityId, 'scar') ? SCAR_EFFORT : 1;
+    return moraleFactor * drunkFactor * illFactor * scarFactor * skillFactor(world, entityId, jobType);
 }
 
 function lowMorale(world, entityId) {

@@ -2,6 +2,7 @@ import { FRIEND_THRESHOLD, RIVAL_THRESHOLD } from '../systems/socializeSystem.js
 import { roomQuality } from '../systems/sleepSystem.js';
 import { THOUGHT_LABELS } from '../systems/moraleSystem.js';
 import { progressToNextLevel, SKILL_TITLES } from '../systems/workEffort.js';
+import { ILLNESSES } from '../systems/conditionSystem.js';
 
 const ACTIVITY_LABELS = {
     fight: 'Combat !',
@@ -111,6 +112,7 @@ export class InspectionPanel {
             <h3>${identity.name}</h3>
             <p class="status">${status}</p>
             ${this.injuryNotice()}
+            ${this.healthNotice()}
             <div class="section vitals">
                 ${this.gauge('Santé', health && { ...health, threshold: health.max * 0.35 }, true)}
                 ${this.gauge('Moral', morale && { ...morale, threshold: morale.low }, true)}
@@ -137,6 +139,21 @@ export class InspectionPanel {
             return '';
         }
         return `<div class="section details">${parts.join('')}</div>`;
+    }
+
+    // santé durable (J34) : maladie en cours (avec sa gravité) et séquelle permanente
+    healthNotice() {
+        const condition = this.world.getComponent(this.selectedId, 'condition');
+        const scar = this.world.getComponent(this.selectedId, 'scar');
+        const lines = [];
+        if (condition) {
+            const label = ILLNESSES[condition.type]?.label ?? condition.type;
+            lines.push(`<p class="illness">Malade : ${label} (${Math.ceil(condition.severity)} %)</p>`);
+        }
+        if (scar) {
+            lines.push(`<p class="scar">Séquelle : ${scar.label}</p>`);
+        }
+        return lines.join('');
     }
 
     enlistment() {

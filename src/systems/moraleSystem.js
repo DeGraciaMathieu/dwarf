@@ -16,6 +16,9 @@ const EFFECTS = {
     victory: 15,
     masterwork: 20,
     mandateFulfilled: 10,
+    fellIll: -12,
+    recovered: 8,
+    scarred: -10,
     mandateFailed: -10,
     buried: 8,
     injured: -10,
@@ -42,6 +45,9 @@ const THOUGHT_TTL = {
     victory: 400,
     masterwork: 800,
     mandateFulfilled: 900,
+    fellIll: 600,
+    recovered: 300,
+    scarred: 1200,
     mandateFailed: 900,
     buried: 400,
     injured: 300,
@@ -65,6 +71,8 @@ const OPPOSITE_THOUGHTS = {
     drank: ['thirsty'],
     drankBeer: ['thirsty'],
     thirsty: ['drank', 'drankBeer'],
+    recovered: ['fellIll'],
+    fellIll: ['recovered'],
 };
 
 // libellés français des pensées, lus par la fiche d'inspection (UI en lecture seule)
@@ -79,6 +87,9 @@ export const THOUGHT_LABELS = {
     victory: 'a terrassé un ennemi',
     masterwork: "est fier d'un chef-d'œuvre",
     mandateFulfilled: 'a honoré le mandat du chef',
+    fellIll: 'est tombé malade',
+    recovered: 'a guéri',
+    scarred: 'garde une séquelle de ses blessures',
     mandateFailed: 'subit la colère du chef',
     buried: 'a rendu hommage à un mort',
     injured: 'a encaissé des coups',
@@ -104,6 +115,9 @@ export class MoraleSystem {
         );
         // verdict d'un mandat (J35) : toute la colonie le ressent
         eventBus.on(EVENTS.MANDATE_FULFILLED, () => this.pending.push({ type: 'mandateFulfilled', everyone: true }));
+        eventBus.on(EVENTS.DWARF_FELL_ILL, ({ entityId }) => this.pending.push({ type: 'fellIll', entityId }));
+        eventBus.on(EVENTS.DWARF_RECOVERED, ({ entityId }) => this.pending.push({ type: 'recovered', entityId }));
+        eventBus.on(EVENTS.DWARF_SCARRED, ({ entityId }) => this.pending.push({ type: 'scarred', entityId }));
         eventBus.on(EVENTS.MANDATE_FAILED, () => this.pending.push({ type: 'mandateFailed', everyone: true }));
         eventBus.on(EVENTS.GOBLIN_SLAIN, ({ killerId }) =>
             this.pending.push({ type: 'victory', entityId: killerId })

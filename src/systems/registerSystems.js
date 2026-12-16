@@ -15,6 +15,7 @@ import { MilitarySystem } from './militarySystem.js';
 import { GarrisonSystem } from './garrisonSystem.js';
 import { TrapSystem } from './trapSystem.js';
 import { GovernanceSystem } from './governanceSystem.js';
+import { ConditionSystem } from './conditionSystem.js';
 import { StewardSystem } from './stewardSystem.js';
 import { ThreatField } from './threatField.js';
 import { ArbiterSystem } from './arbiterSystem.js';
@@ -111,6 +112,7 @@ export function registerSystems(world, {
     add(new AttritionSystem(jobBoard, items.corpse, ATTRITION));
     add(new MoraleSystem(eventBus));
     add(new IntoxicationSystem());
+    add(new ConditionSystem(eventBus, infirmary, random));
     if (goblinSpawner) {
         systems.goblinSpawn = add(
             new GoblinSpawnSystem(terrain, goblinSpawner.archetypes, random, goblinSpawner.waveParams)
