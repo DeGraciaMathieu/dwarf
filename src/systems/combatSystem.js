@@ -1,6 +1,7 @@
 import { EVENTS } from '../events/events.js';
 import { kill } from './death.js';
 import { gainExperience } from './workEffort.js';
+import { brawlTarget, KNOCKOUT_HEALTH } from './brawlSystem.js';
 
 // expérience de combat (J32/J33) gagnée par un nain à chaque coup porté en vrai combat
 const STRIKE_EXPERIENCE = 5;
@@ -55,9 +56,10 @@ export class CombatSystem {
                     this.strike(world, eventBus, dwarfId, job.targetId);
                 }
             } else if (activity === 'brawl') {
-                // rixe entre nains : au poing, l'arme et l'aura de chef ne comptent pas
-                const target = this.targetInRange(world, dwarfId, 'worker');
-                if (target !== undefined) {
+                // rixe entre nains : au poing, l'arme et l'aura de chef ne comptent pas ;
+                // on ne frappe que sa cible de rixe (l'agresseur pour une victime)
+                const target = brawlTarget(world, dwarfId);
+                if (target !== null && this.inRange(world, dwarfId, target)) {
                     this.strike(world, eventBus, dwarfId, target, { bareFisted: true });
                 }
             }
@@ -126,6 +128,14 @@ export class CombatSystem {
         }
         health.value -= Math.max(1, damage - this.armorDefense(world, targetId));
         const isDwarf = world.getComponent(targetId, 'worker') !== undefined;
+        if (bareFisted && isDwarf && health.value <= KNOCKOUT_HEALTH) {
+            // sonné : la bagarre s'arrête là, pour lui comme pour son adversaire
+            health.value = KNOCKOUT_HEALTH;
+            world.removeComponent(targetId, 'provoked');
+            world.removeComponent(attackerId, 'provoked');
+            eventBus.emit(EVENTS.DWARF_KNOCKED_OUT, { entityId: targetId, by: attackerId });
+            return;
+        }
         if (!isDwarf) {
             if (health.value <= 0) {
                 kill(world, eventBus, this.jobBoard, this.corpseDefinition, targetId, {

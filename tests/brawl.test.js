@@ -4,7 +4,7 @@ import { World } from '../src/core/world.js';
 import { EventBus } from '../src/core/eventBus.js';
 import { JobBoard } from '../src/core/jobBoard.js';
 import { CombatSystem } from '../src/systems/combatSystem.js';
-import { data, openTerrain, setupColony, addDwarf } from './helpers.js';
+import { EVENTS, data, openTerrain, setupColony, addDwarf } from './helpers.js';
 
 test('rixe : un nain ivre cherche la bagarre et sa victime riposte', () => {
     const colony = setupColony(openTerrain(12, 3));
@@ -48,4 +48,35 @@ test('rixe : les coups sont donnés à mains nues (arme ignorée) et provoquent 
     const provoked = world.getComponent(target, 'provoked');
     assert.ok(provoked);
     assert.equal(provoked.by, attacker);
+});
+
+test('rixe : la victime ne rend les coups qu à son agresseur, les voisins sont épargnés', () => {
+    const colony = setupColony(openTerrain(12, 3));
+    const drunkard = addDwarf(colony.world, 5, 1, { name: 'Bofur', temper: 1 });
+    const victim = addDwarf(colony.world, 6, 1, { name: 'Urist' });
+    const bystander = addDwarf(colony.world, 7, 1, { name: 'Dagna' });
+    colony.world.getComponent(bystander, 'position').y = 1;
+    colony.world.addComponent(drunkard, 'intoxication', { value: 100 });
+    colony.world.addComponent(victim, 'provoked', { by: drunkard, ttl: 30 });
+    colony.run(12);
+    assert.equal(colony.world.getComponent(bystander, 'health').value, 30, 'le voisin n a pas pris de coup perdu');
+});
+
+test('rixe : une bagarre d ivrognes ne tue ni ne blesse gravement personne', () => {
+    const colony = setupColony(openTerrain(10, 4));
+    const brawlers = [];
+    for (let i = 0; i < 5; i++) {
+        brawlers.push(addDwarf(colony.world, 3 + (i % 3), 1 + Math.floor(i / 3), { temper: 1 }));
+    }
+    for (const id of brawlers.slice(0, 3)) {
+        colony.world.addComponent(id, 'intoxication', { value: 100 });
+    }
+    const deaths = colony.collect(EVENTS.DWARF_DIED);
+    const wounds = colony.collect(EVENTS.DWARF_WOUNDED);
+    const knockouts = colony.collect(EVENTS.DWARF_KNOCKED_OUT);
+    colony.run(400);
+    assert.equal(deaths.length, 0);
+    assert.equal(wounds.length, 0);
+    assert.ok(knockouts.length > 0, 'des nains ont été sonnés');
+    assert.ok(brawlers.every((id) => colony.world.getComponent(id, 'health').value >= 9));
 });

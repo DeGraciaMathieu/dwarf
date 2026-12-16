@@ -1,3 +1,5 @@
+import { KNOCKOUT_HEALTH } from './brawlSystem.js';
+
 const FLEE_SCORE = 200;
 const FLEE_RANGE = 6;
 const PROVOKED_SCORE = 190;
@@ -5,6 +7,9 @@ const DRUNK_BRAWL_SCORE = 90;
 const BRAWL_RANGE = 5;
 const BRAWL_TEMPER_MIN = 0.5; // en dessous, un ivrogne reste pacifique
 const TANTRUM_SCORE = 150;
+// besoin vital à son comble (faim ou soif au maximum) : passe avant la rage et la
+// rixe — on ne meurt pas de faim devant un garde-manger plein — mais pas avant la fuite
+const VITAL_NEED_SCORE = 180;
 const TANTRUM_EXIT_MARGIN = 15;
 const HEAL_SCORE = 62;
 const RESCUE_SCORE = 60;
@@ -130,6 +135,10 @@ export class ArbiterSystem {
 
     // riposte (on m'a frappé) prime sur l'ivresse (je cherche la bagarre)
     brawlScore(world, entityId) {
+        // sonné par une rixe : on ne se relève pas pour en redemander
+        if ((world.getComponent(entityId, 'health')?.value ?? 0) <= KNOCKOUT_HEALTH) {
+            return 0;
+        }
         const provoked = world.getComponent(entityId, 'provoked');
         if (provoked && world.getComponent(provoked.by, 'position')) {
             return PROVOKED_SCORE;
@@ -238,7 +247,7 @@ export class ArbiterSystem {
         if (world.getComponent(entityId, 'noFoodAccess')) {
             return 0;
         }
-        return hunger.value;
+        return hunger.value >= hunger.max ? VITAL_NEED_SCORE : hunger.value;
     }
 
     drinkScore(world, entityId) {
@@ -249,7 +258,7 @@ export class ArbiterSystem {
         if (world.getComponent(entityId, 'noWaterAccess')) {
             return 0;
         }
-        return thirst.value;
+        return thirst.value >= thirst.max ? VITAL_NEED_SCORE : thirst.value;
     }
 
     sleepScore(world, entityId) {
