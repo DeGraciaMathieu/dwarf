@@ -142,3 +142,13 @@ test('arbitre : sans job disponible les nains errent au lieu de geler', () => {
     colony.run(10);
     assert.equal(colony.world.getComponent(dwarf, 'activity').type, 'wander');
 });
+
+test('crise de nerfs : un nain en rage mais affamé au maximum va quand même manger', () => {
+    const colony = setupColony(openTerrain(10, 3));
+    const dwarf = addDwarf(colony.world, 2, 1, { morale: 0, hunger: 100 });
+    addBread(colony.world, 6, 1);
+    const ate = colony.collect(EVENTS.DWARF_ATE);
+    colony.run(30);
+    assert.equal(ate.length, 1, 'il mange malgré la crise');
+    assert.ok(colony.world.getComponent(dwarf, 'health'));
+});

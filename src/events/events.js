@@ -56,6 +56,7 @@ export const EVENTS = {
     DWARF_DRUNK: 'dwarf.drunk',
     DWARF_SOBERED: 'dwarf.sobered',
     DWARF_BRAWLED: 'dwarf.brawled',
+    DWARF_KNOCKED_OUT: 'dwarf.knocked-out',
     DWARF_LONELY: 'dwarf.lonely',
     DWARF_BEFRIENDED: 'dwarf.befriended',
     DWARF_FELL_OUT: 'dwarf.fell-out',

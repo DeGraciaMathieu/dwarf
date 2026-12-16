@@ -171,6 +171,9 @@ export class EventLog {
         eventBus.on(EVENTS.WILDLIFE_ARRIVED, ({ label }) => {
             this.append(`${label[0].toUpperCase()}${label.slice(1)} s'aventure sur vos terres.`);
         });
+        eventBus.on(EVENTS.DWARF_KNOCKED_OUT, ({ entityId, by }) => {
+            this.append(`${dwarfName(by)} a sonné ${dwarfName(entityId)} : fin de la bagarre.`);
+        });
         eventBus.on(EVENTS.DWARF_FELL_ILL, ({ entityId, illness }) => {
             this.append(`${dwarfName(entityId)} est tombé malade : ${ILLNESSES[illness]?.label ?? illness}.`, false, true);
         });

@@ -2,6 +2,13 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Fini les colonies qui s'entretuent
+
+Deux défauts mis au jour en simulant des parties entières :
+
+- **Les rixes d'ivrognes ne dégénèrent plus en massacre** : un nain frappé ne rend les coups qu'à son agresseur, et plus au premier voisin venu, ce qui propageait la bagarre à toute la colonie. Une rixe au poing ne tue plus : le perdant est **sonné** (« Rith a sonné Bofur : fin de la bagarre. ») et la bagarre s'arrête.
+- **On ne meurt plus de faim en pleine crise de nerfs** : un nain affamé ou assoiffé au dernier degré va manger ou boire même en pleine rage. Seule la fuite devant un ennemi passe avant. Auparavant, des nains en crise mouraient de faim devant des réserves pleines.
+
 ## 2026-12-16 — Maladies et séquelles
 
 - **Les nains peuvent tomber malades** quand une cause dure trop longtemps :
