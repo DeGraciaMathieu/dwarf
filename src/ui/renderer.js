@@ -90,7 +90,7 @@ export class Renderer {
         const visible = ({ x, y }) => x >= range.x0 && x <= range.x1 && y >= range.y0 && y <= range.y1;
         ctx.globalAlpha = 0.55;
 
-        const stockpileColors = { food: '#3c2a16', materials: '#28321a', pantry: '#2e3410' };
+        const stockpileColors = { food: '#3c2a16', materials: '#28321a', pantry: '#2e3410', trade: '#3e2a3c' };
         const zoneLayers = [
             [this.stockpiles, (kind) => stockpileColors[kind] ?? '#16283c'],
             [this.farms, () => '#2e2618'],

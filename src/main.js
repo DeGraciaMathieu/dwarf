@@ -32,7 +32,7 @@ const TILE_SIZE = 20;
 const TICKS_PER_SECOND = 5;
 
 async function main() {
-    const [creatures, items, tiles, plants, recipes, embark, events] = await Promise.all([
+    const [creatures, items, tiles, plants, recipes, embark, events, caravan] = await Promise.all([
         fetch('src/data/creatures.json').then((response) => response.json()),
         fetch('src/data/items.json').then((response) => response.json()),
         fetch('src/data/tiles.json').then((response) => response.json()),
@@ -40,12 +40,13 @@ async function main() {
         fetch('src/data/recipes.json').then((response) => response.json()),
         fetch('src/data/embark.json').then((response) => response.json()),
         fetch('src/data/events.json').then((response) => response.json()),
+        fetch('src/data/caravan.json').then((response) => response.json()),
     ]);
 
     const toolGlyphs = {
         designate: 'γ', fishing: 'α', demolish: '†', build: '#',
         stockpile: 'Π', 'stockpile:food': '%', 'stockpile:materials': '=',
-        'stockpile:pantry': 'Ω', farm: '♠', grave: '†', hunting: 'c', infirmary: 'δ', bedroom: 'Ξ',
+        'stockpile:pantry': 'Ω', 'stockpile:trade': 'M', farm: '♠', grave: '†', hunting: 'c', infirmary: 'δ', bedroom: 'Ξ',
     };
     document.querySelectorAll('[data-tool]').forEach((button) => {
         const icon = document.createElement('canvas');
@@ -100,6 +101,7 @@ async function main() {
         },
         migrants: true,
         wildlife: true,
+        caravan,
         immigration,
         randomEvents: { table: events, definitions: { creatures, plant: plants.mushroom } },
         objectives,

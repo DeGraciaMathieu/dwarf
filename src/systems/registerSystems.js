@@ -10,6 +10,7 @@ import { MigrantSystem } from './migrantSystem.js';
 import { RandomEventSystem } from './randomEventSystem.js';
 import { WildlifeSystem, gameDefinitions } from './wildlifeSystem.js';
 import { HuntSystem } from './huntSystem.js';
+import { CaravanSystem } from './caravanSystem.js';
 import { StewardSystem } from './stewardSystem.js';
 import { ThreatField } from './threatField.js';
 import { ArbiterSystem } from './arbiterSystem.js';
@@ -86,6 +87,7 @@ export function registerSystems(world, {
     immigration = undefined,
     randomEvents = null,
     wildlife = false,
+    caravan = null,
     objectives = null,
     priorities = null,
 }) {
@@ -116,6 +118,11 @@ export function registerSystems(world, {
     }
     if (wildlife) {
         add(new WildlifeSystem(terrain, gameDefinitions(creatures), random));
+    }
+    if (caravan) {
+        systems.caravan = add(
+            new CaravanSystem(terrain, jobBoard, stockpiles, { table: caravan, merchant: creatures.merchant, items }, random)
+        );
     }
     if (objectives) {
         add(new StewardSystem(jobBoard, recipes, items, objectives));

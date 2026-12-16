@@ -169,6 +169,34 @@ export class EventLog {
         eventBus.on(EVENTS.WILDLIFE_ARRIVED, ({ label }) => {
             this.append(`${label[0].toUpperCase()}${label.slice(1)} s'aventure sur vos terres.`);
         });
+        eventBus.on(EVENTS.CARAVAN_ARRIVED, () => {
+            this.append('Une caravane marchande approche du comptoir.', false, true);
+        });
+        eventBus.on(EVENTS.CARAVAN_MISSED, ({ reason }) => {
+            this.append(
+                reason === 'no-depot'
+                    ? 'Une caravane est passée au large : la colonie n\'a pas de Comptoir.'
+                    : 'Une caravane a rebroussé chemin : le Comptoir est inaccessible.',
+                false,
+                true
+            );
+        });
+        eventBus.on(EVENTS.TRADE_COMPLETED, ({ sold, value, bought }) => {
+            const goods = Object.entries(bought).map(([label, count]) => `${count} ${label}`).join(', ');
+            this.append(
+                `Le marchand achète ${sold} objet${sold > 1 ? 's' : ''} (${value} pièces)${goods ? ` et laisse ${goods}` : ''}.`,
+                false,
+                true
+            );
+        });
+        eventBus.on(EVENTS.CARAVAN_LEFT, ({ reason, sold }) => {
+            const message = reason === 'lost'
+                ? 'La caravane ne repartira pas : le marchand a péri.'
+                : sold > 0
+                    ? 'La caravane repart, chargée de vos marchandises.'
+                    : 'La caravane repart sans avoir rien acheté.';
+            this.append(message, false, true);
+        });
         eventBus.on(EVENTS.MASTERWORK_CRAFTED, ({ entityId, label }) => {
             this.append(`${dwarfName(entityId)} a façonné un chef-d'œuvre : ${label} !`, false, true);
         });

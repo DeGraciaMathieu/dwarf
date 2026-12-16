@@ -8,6 +8,8 @@ const SPRITES = {
     'w': ['.....a.a', '.....aaa', '..aaaaab', '.aaaaaa.', 'a.aaaa..', '..a..a..', '..a..a..', '........'],
     'b': ['........', '..a..a..', '.aaaaaa.', '.aaaaabb', 'aaaaaacc', '.aaaaa..', '..a..a..', '........'],
     'D': ['a......a', 'aa....aa', 'aaa..aaa', '.aabba..', '..bcbc..', '.bbbbbb.', 'bb.bb.bb', '..b..b..'],
+    // marchand de la caravane (G23)
+    'M': ['..aaaa..', '.aaaaaa.', '..bccb..', '..bbbb..', '.dddddd.', 'dddeeddd', '.dddddd.', '..d..d..'],
     // gibier et produits de la chasse (G22)
     'c': ['.a...a..', '..a.a...', '...bb...', '...bbbb.', '..bbbbbb', '..bbbbb.', '..b..b..', '..b..b..'],
     'x': ['........', '........', '..aaaa..', '.abbbba.', 'aabbbbaa', '.aaaaaa.', '.c....c.', '........'],
@@ -51,6 +53,7 @@ const PALETTES = {
     'a': ['#8ca565', '#232c21', '#c5a16a', '#986d43', '#cdbb88'],
     'G': ['#d6b05e', '#81945b', '#232d22', '#9d5343', '#d0ba91'],
     'D': ['#a95039', '#c98147', '#ffe097'],
+    'M': ['#7a3a5a', '#e7bb8c', '#242c22', '#a8643a', '#d8b45a'],
     'c': ['#e8dcc0', '#a8743f'],
     'x': ['#9a4a3a', '#d8a090', '#e8dcc0'],
     'm': ['#c0605a', '#e8b0a0', '#e8dcc0'],

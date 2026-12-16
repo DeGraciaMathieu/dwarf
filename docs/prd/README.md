@@ -60,7 +60,7 @@ Convention de nommage : `<Lot><NN>-slug.md`.
 |---|-----|-----------------|
 | 21 | [G21 — Cuisine et variété alimentaire](G21-cuisine-alimentation.md) | Moyen / Moyen |
 | 22 | [G22 — Élevage et chasse](G22-elevage-chasse.md) ✅ chasse | Fort / Moyen |
-| 23 | [G23 — Caravanes et troc](G23-caravanes-troc.md) | Fort / Élevé |
+| 23 | [G23 — Caravanes et troc](G23-caravanes-troc.md) ✅ | Fort / Élevé |
 
 ## Lot H — Environnement & profondeur
 

@@ -1,4 +1,5 @@
 import { SEASONS } from '../systems/seasonSystem.js';
+import { caravanStatus } from '../systems/caravanSystem.js';
 
 const TICKS_PER_SECOND = 5;
 
@@ -22,6 +23,7 @@ export class Hud {
             <span title="Prochaine vague"><small>Prochaine vague</small>${this.clock(countdown)}${wave > 0 ? ` (vague ${wave})` : ''}</span>
             <span title="Jobs disponibles / en cours / inaccessibles"><small>Chantiers · libres / actifs / bloqués</small>${this.jobBoard.countAvailable()} · ${this.jobBoard.countClaimed()} · ${this.jobBoard.countUnreachable()}</span>
             ${this.season()}
+            ${this.caravan()}
             ${this.seed ? `<span title="Graine de la carte : la saisir à l'embarquement pour rejouer cette carte"><small>Graine</small>${this.seed}</span>` : ''}
         `;
         if (html === this.renderedHtml) {
@@ -29,6 +31,22 @@ export class Hud {
         }
         this.renderedHtml = html;
         this.element.innerHTML = html;
+    }
+
+    caravan() {
+        const status = caravanStatus(this.world);
+        if (!status) {
+            return '';
+        }
+        let text;
+        if (!status.present) {
+            text = `dans ${this.clock(status.countdown)}`;
+        } else if (status.phase === 'arriving') {
+            text = 'en route vers le comptoir';
+        } else {
+            text = `au comptoir (${this.clock(status.ticksLeft)})`;
+        }
+        return `<span title="Caravane marchande : elle achète ce qui est posé au Comptoir"><small>Caravane</small>${text}</span>`;
     }
 
     season() {

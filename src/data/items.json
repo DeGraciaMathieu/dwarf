@@ -64,42 +64,48 @@
         "glyph": "/",
         "color": "#b0c0d0",
         "components": {
-            "weapon": { "damage": 6 }
+            "weapon": { "damage": 6 },
+            "tradeGood": { "value": 20 }
         }
     },
     "mail": {
         "glyph": "[",
         "color": "#8090a0",
         "components": {
-            "armor": { "defense": 3 }
+            "armor": { "defense": 3 },
+            "tradeGood": { "value": 25 }
         }
     },
     "axe": {
         "glyph": "γ",
         "color": "#c0b080",
         "components": {
-            "weapon": { "damage": 8 }
+            "weapon": { "damage": 8 },
+            "tradeGood": { "value": 18 }
         }
     },
     "spear": {
         "glyph": "↑",
         "color": "#c0c0d0",
         "components": {
-            "weapon": { "damage": 7 }
+            "weapon": { "damage": 7 },
+            "tradeGood": { "value": 15 }
         }
     },
     "plate": {
         "glyph": "]",
         "color": "#9098a8",
         "components": {
-            "armor": { "defense": 5 }
+            "armor": { "defense": 5 },
+            "tradeGood": { "value": 40 }
         }
     },
     "shield": {
         "glyph": ")",
         "color": "#8890a0",
         "components": {
-            "armor": { "defense": 2 }
+            "armor": { "defense": 2 },
+            "tradeGood": { "value": 15 }
         }
     },
     "beer": {
@@ -228,7 +234,8 @@
         "glyph": "{",
         "color": "#a87a4a",
         "components": {
-            "armor": { "defense": 2 }
+            "armor": { "defense": 2 },
+            "tradeGood": { "value": 12 }
         }
     }
 }
