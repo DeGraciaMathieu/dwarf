@@ -124,6 +124,9 @@ export function restoreGame(game, rawSnapshot) {
         world.components.set(name, store);
     }
     terrain.tiles = snapshot.terrain.map((row) => [...row]);
+    // une sauvegarde peut venir d'une carte d'une autre taille (40×25 avant K37)
+    terrain.height = terrain.tiles.length;
+    terrain.width = terrain.tiles[0].length;
     for (const [zoneName, key] of ZONE_KEYS) {
         if (game[zoneName]) {
             restoreZone(game[zoneName], snapshot[key] ?? []);

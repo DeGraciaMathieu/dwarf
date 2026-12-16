@@ -22,6 +22,7 @@ Puis ouvrir http://localhost:8000.
 - **Zones → Stockage, Champ…** : peignez des zones au sol ; **Territoire → Pêche** : sur l'eau.
 - **Construction → Mur, Atelier, Lit, Porte, Pont…** : bâtissez votre forteresse — les portes arrêtent les gobelins, pas les ponts.
 - **Immigration** (panneau latéral) : ouvrez ou fermez la colonie aux migrants et fixez la population souhaitée.
+- **Explorer la carte** : flèches ou ZQSD/WASD, clic droit glissé, molette pour zoomer, **C** ou **Recentrer** pour revenir à la colonie, et la mini-carte (cliquez pour y aller).
 - Cliquez sur un nain pour l'inspecter, utilisez les commandes de pause et de vitesse pour le rythme, **Sauver / Charger** pour votre partie.
 
 Les nouveautés sont consignées dans [PATCHNOTES.md](PATCHNOTES.md).

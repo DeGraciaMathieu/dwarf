@@ -15,23 +15,23 @@ export function findPath(terrain, from, to, movement = {}) {
         return [];
     }
 
-    const open = new Map([[startKey, { x: from.x, y: from.y, g: 0, f: heuristic(from, to) }]]);
+    // file de priorité (tas binaire) ; une entrée périmée (g amélioré depuis) est
+    // simplement ignorée au dépilement plutôt que retirée du tas
+    const open = new MinHeap();
+    const bestG = new Map([[startKey, 0]]);
     const cameFrom = new Map();
     const closed = new Set();
+    open.push({ x: from.x, y: from.y, g: 0, f: heuristic(from, to) });
 
     while (open.size > 0) {
-        let currentKey = null;
-        let current = null;
-        for (const [candidateKey, node] of open) {
-            if (!current || node.f < current.f) {
-                current = node;
-                currentKey = candidateKey;
-            }
+        const current = open.pop();
+        const currentKey = key(current.x, current.y);
+        if (closed.has(currentKey) || current.g > bestG.get(currentKey)) {
+            continue;
         }
         if (currentKey === goalKey) {
             return reconstructPath(cameFrom, current, key, startKey);
         }
-        open.delete(currentKey);
         closed.add(currentKey);
 
         for (const [dx, dy] of NEIGHBORS) {
@@ -45,19 +45,71 @@ export function findPath(terrain, from, to, movement = {}) {
                 continue;
             }
             const g = current.g + 1;
-            const existing = open.get(neighborKey);
-            if (!existing || g < existing.g) {
-                open.set(neighborKey, {
-                    x: nx,
-                    y: ny,
-                    g,
-                    f: g + heuristic({ x: nx, y: ny }, to),
-                });
+            const known = bestG.get(neighborKey);
+            if (known === undefined || g < known) {
+                bestG.set(neighborKey, g);
                 cameFrom.set(neighborKey, current);
+                open.push({ x: nx, y: ny, g, f: g + heuristic({ x: nx, y: ny }, to) });
             }
         }
     }
     return null;
+}
+
+// tas binaire minimal sur `f` (départage sur `g` le plus grand : on file vers la cible)
+class MinHeap {
+    constructor() {
+        this.items = [];
+    }
+
+    get size() {
+        return this.items.length;
+    }
+
+    push(item) {
+        const items = this.items;
+        items.push(item);
+        let index = items.length - 1;
+        while (index > 0) {
+            const parent = (index - 1) >> 1;
+            if (!before(items[index], items[parent])) {
+                break;
+            }
+            [items[index], items[parent]] = [items[parent], items[index]];
+            index = parent;
+        }
+    }
+
+    pop() {
+        const items = this.items;
+        const top = items[0];
+        const last = items.pop();
+        if (items.length > 0) {
+            items[0] = last;
+            let index = 0;
+            for (;;) {
+                const left = index * 2 + 1;
+                const right = left + 1;
+                let smallest = index;
+                if (left < items.length && before(items[left], items[smallest])) {
+                    smallest = left;
+                }
+                if (right < items.length && before(items[right], items[smallest])) {
+                    smallest = right;
+                }
+                if (smallest === index) {
+                    break;
+                }
+                [items[index], items[smallest]] = [items[smallest], items[index]];
+                index = smallest;
+            }
+        }
+        return top;
+    }
+}
+
+function before(a, b) {
+    return a.f < b.f || (a.f === b.f && a.g > b.g);
 }
 
 function heuristic(from, to) {

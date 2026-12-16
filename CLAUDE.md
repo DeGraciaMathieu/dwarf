@@ -1,6 +1,6 @@
 # Dwarf
 
-Simulation de colonie à la Dwarf Fortress dans le navigateur : des nains autonomes creusent, cultivent, fabriquent et se défendent sur une grille rendue en ASCII sur Canvas.
+Simulation de colonie à la Dwarf Fortress dans le navigateur : des nains autonomes creusent, cultivent, fabriquent et se défendent sur une carte de 80×50 cases rendue en pixel art sur Canvas, explorée par une caméra (défilement, zoom, mini-carte).
 
 ## Stack
 

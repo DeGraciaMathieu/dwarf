@@ -9,7 +9,7 @@ import { EVENTS } from './events/events.js';
 import { registerSystems, goblinArchetypes } from './systems/registerSystems.js';
 import { defaultPriorities } from './systems/workPriorities.js';
 import { defaultObjectives } from './systems/stewardSystem.js';
-import { populateColony } from './systems/embarkSetup.js';
+import { populateColony, chooseEmbarkSite } from './systems/embarkSetup.js';
 import { defaultImmigration, MAX_POPULATION } from './systems/migrantSystem.js';
 import { createRandom, randomSeedText } from './core/random.js';
 import { Renderer } from './ui/renderer.js';
@@ -22,9 +22,12 @@ import { PrioritiesPanel } from './ui/prioritiesPanel.js';
 import { ImmigrationPanel } from './ui/immigrationPanel.js';
 import { EmbarkScreen } from './ui/embarkScreen.js';
 import { Hud } from './ui/hud.js';
+import { Camera } from './ui/camera.js';
+import { CameraControls } from './ui/cameraControls.js';
+import { Minimap } from './ui/minimap.js';
 import { drawSprite } from './ui/pixelArt.js';
 
-const GRID = { width: 40, height: 25 };
+const GRID = { width: 80, height: 50 };
 const TILE_SIZE = 20;
 const TICKS_PER_SECOND = 5;
 
@@ -101,11 +104,34 @@ async function main() {
         priorities,
     });
 
-    const randomTile = () => spawnRegion[Math.floor(random() * spawnRegion.length)];
+    const site = chooseEmbarkSite(terrain, spawnRegion, random);
+    const randomTile = () => site.tiles[Math.floor(random() * site.tiles.length)];
     populateColony(world, { dwarf: creatures.dwarf, items }, embarkConfig, randomTile, random);
 
     const canvas = document.getElementById('game');
-    const renderer = new Renderer(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, TILE_SIZE);
+    const camera = new Camera(terrain.width, terrain.height, TILE_SIZE);
+    const renderer = new Renderer(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, TILE_SIZE, camera);
+    const minimap = new Minimap(document.getElementById('minimap'), terrain, camera);
+    // barycentre des nains vivants (repli : le site de débarquement)
+    const colonyCenter = () => {
+        const workers = world.query('worker', 'position').map((id) => world.getComponent(id, 'position'));
+        if (workers.length === 0) {
+            return site.center;
+        }
+        const sum = workers.reduce((total, { x, y }) => ({ x: total.x + x, y: total.y + y }), { x: 0, y: 0 });
+        return { x: Math.round(sum.x / workers.length), y: Math.round(sum.y / workers.length) };
+    };
+    const cameraControls = new CameraControls({
+        canvas,
+        camera,
+        colonyCenter,
+        buttons: {
+            zoomIn: document.getElementById('zoom-in'),
+            zoomOut: document.getElementById('zoom-out'),
+            recenter: document.getElementById('recenter'),
+        },
+    });
+    cameraControls.recenter();
     const eventLog = new EventLog(
         document.getElementById('event-log-important'),
         document.getElementById('event-log'),
@@ -131,6 +157,7 @@ async function main() {
         infirmary,
         bedrooms,
         recipes,
+        camera,
         onDwarfClick: (x, y) => inspection.selectAt(x, y),
     });
 
@@ -143,6 +170,7 @@ async function main() {
         },
         onRender: () => {
             renderer.render(world);
+            minimap.render(world);
             inspection.render();
             objectivesPanel.render();
             legendPanel.render();

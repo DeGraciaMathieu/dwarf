@@ -4,7 +4,7 @@ import { World } from '../src/core/world.js';
 import { EventBus } from '../src/core/eventBus.js';
 import { findPath } from '../src/core/pathfinding.js';
 import { generateTerrain, largestWalkableRegion } from '../src/core/terrain.js';
-import { data, makeTerrain } from './helpers.js';
+import { data, makeTerrain, openTerrain } from './helpers.js';
 
 test('ECS : cycle de vie des entités et composants', () => {
     const world = new World();
@@ -151,4 +151,72 @@ test('largestWalkableRegion : ignore les poches isolées', () => {
     const terrain = makeTerrain(['...#.', '...#.', '####.']);
     const region = largestWalkableRegion(terrain);
     assert.equal(region.length, 6);
+});
+
+test('A* : chemin optimal dans un labyrinthe serpentin, contigu et sans traverser de mur', () => {
+    const terrain = makeTerrain([
+        '.#.......',
+        '.#.#####.',
+        '.#.#...#.',
+        '.#.#.#.#.',
+        '...#.#...',
+    ]);
+    const path = findPath(terrain, { x: 0, y: 0 }, { x: 4, y: 2 });
+    assert.ok(path, 'un chemin existe');
+    const steps = [{ x: 0, y: 0 }, ...path];
+    for (let i = 1; i < steps.length; i++) {
+        const dx = Math.abs(steps[i].x - steps[i - 1].x);
+        const dy = Math.abs(steps[i].y - steps[i - 1].y);
+        assert.ok(dx <= 1 && dy <= 1 && dx + dy > 0, 'pas contigus');
+        assert.ok(terrain.isWalkable(steps[i].x, steps[i].y), 'jamais dans un mur');
+    }
+    assert.equal(path.length, bfsDistance(terrain, { x: 0, y: 0 }, { x: 4, y: 2 }), 'aussi court qu un parcours exhaustif');
+    assert.deepEqual(path.at(-1), { x: 4, y: 2 });
+});
+
+test('A* : départ = arrivée → chemin vide ; sur une grande carte ouverte, trajet en diagonale', () => {
+    const terrain = openTerrain(120, 80);
+    assert.deepEqual(findPath(terrain, { x: 3, y: 3 }, { x: 3, y: 3 }), []);
+    const path = findPath(terrain, { x: 0, y: 0 }, { x: 119, y: 79 });
+    assert.equal(path.length, 119, 'distance de Chebyshev');
+});
+
+// oracle : distance exacte en pas 8-directionnels par parcours en largeur
+function bfsDistance(terrain, from, to) {
+    const seen = new Set([`${from.x},${from.y}`]);
+    let frontier = [from];
+    for (let distance = 0; frontier.length > 0; distance++) {
+        const next = [];
+        for (const { x, y } of frontier) {
+            if (x === to.x && y === to.y) {
+                return distance;
+            }
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const key = `${x + dx},${y + dy}`;
+                    if (!seen.has(key) && terrain.isWalkable(x + dx, y + dy)) {
+                        seen.add(key);
+                        next.push({ x: x + dx, y: y + dy });
+                    }
+                }
+            }
+        }
+        frontier = next;
+    }
+    return null;
+}
+
+test('A* : sur des cartes générées, toujours aussi court que l oracle', async () => {
+    const { createRandom } = await import('../src/core/random.js');
+    const { generateTerrain, largestWalkableRegion } = await import('../src/core/terrain.js');
+    for (const seed of ['a', 'b', 'c']) {
+        const random = createRandom(seed);
+        const terrain = generateTerrain(60, 40, data.tiles, random);
+        const region = largestWalkableRegion(terrain);
+        for (let i = 0; i < 10; i++) {
+            const from = region[Math.floor(random() * region.length)];
+            const to = region[Math.floor(random() * region.length)];
+            assert.equal(findPath(terrain, from, to).length, bfsDistance(terrain, from, to));
+        }
+    }
 });

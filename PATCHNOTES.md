@@ -2,6 +2,15 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Une montagne quatre fois plus grande
+
+- **La carte passe de 40×25 à 80×50 cases** : plus de montagne à percer, plus de rivières, de lacs, de bosquets et de grottes, et des gobelins qui viennent de plus loin.
+- **Une caméra pour l'explorer** : flèches ou **ZQSD/WASD** (Maj pour aller plus vite), **clic droit glissé** pour faire défiler, **molette** pour zoomer sur le curseur, boutons **− / +** et **Recentrer** (touche **C**) pour revenir à la colonie.
+- **Mini-carte** en bas à droite : le relief, les nains en jaune, les ennemis en rouge et le cadre de la vue. Un clic dessus y emmène la caméra.
+- **Un débarquement mieux choisi** : la colonie arrive groupée, à l'écart des bords, avec de l'eau et de la roche à quelques pas.
+- Les anciennes sauvegardes (petite carte) se chargent toujours, et le rendu reste fluide : seule la portion visible est dessinée.
+- Technique : `ui/camera.js` (état d'affichage pur), terrain pré-rendu hors écran, A* sur tas binaire, `chooseEmbarkSite` (PRD K37).
+
 ## 2026-12-16 — Des chefs-d'œuvre à la forge
 
 - **Les meilleurs artisans se surpassent** : un forgeron **confirmé** ou mieux peut façonner une **arme ou une armure de maître**. La chance grandit avec le rang, jusqu'à une pièce sur cinq pour un maître.
