@@ -117,7 +117,7 @@ export class MoraleSystem {
         eventBus.on(EVENTS.DWARF_DRANK_BEER, ({ entityId }) =>
             this.pending.push({ type: 'drankBeer', entityId })
         );
-        eventBus.on(EVENTS.DWARF_FLEES, ({ entityId }) =>
+        eventBus.on(EVENTS.DWARF_FLED, ({ entityId }) =>
             this.pending.push({ type: 'fled', entityId })
         );
         eventBus.on(EVENTS.DWARF_DIED, ({ entityId, x, y }) =>

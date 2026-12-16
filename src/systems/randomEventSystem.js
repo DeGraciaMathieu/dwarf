@@ -105,7 +105,7 @@ export class RandomEventSystem {
     // poids). Reprise ensuite par hostileSystem/combatSystem.
     spawnBeast(world, eventBus, effect) {
         for (let i = 0; i < effect.count; i++) {
-            const tile = randomEdgeTile(this.terrain, { hostile: true });
+            const tile = randomEdgeTile(this.terrain, { hostile: true }, this.random);
             if (!tile) {
                 break;
             }
@@ -143,15 +143,15 @@ export class RandomEventSystem {
 
     // arrivée spéciale : un nain errant rejoint la colonie (comme migrantSystem)
     specialArrival(world, eventBus) {
-        const tile = randomEdgeTile(this.terrain);
+        const tile = randomEdgeTile(this.terrain, {}, this.random);
         if (!tile) {
             return;
         }
         const dwarfId = spawnFromDefinition(world, this.definitions.creatures.dwarf, tile);
         const name = this.pickName(world);
         world.addComponent(dwarfId, 'identity', { name });
-        assignAptitude(world, dwarfId);
-        assignPersonality(world, dwarfId);
+        assignAptitude(world, dwarfId, this.random);
+        assignPersonality(world, dwarfId, this.random);
         eventBus.emit(EVENTS.EVENT_WANDERER_ARRIVED, { entityId: dwarfId, name });
     }
 

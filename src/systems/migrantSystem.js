@@ -10,19 +10,19 @@ const CHECK_INTERVAL = 600;
 const MAX_POPULATION = 12;
 
 export class MigrantSystem {
-    constructor(terrain, dwarfDefinition) {
+    constructor(terrain, dwarfDefinition, random = Math.random) {
         this.terrain = terrain;
         this.dwarfDefinition = dwarfDefinition;
-        this.ticks = 0;
-        this.nextCheck = FIRST_CHECK_TICK;
+        this.random = random;
     }
 
     update(world, eventBus) {
-        this.ticks++;
-        if (this.ticks < this.nextCheck) {
+        const state = this.stateOf(world);
+        state.ticks++;
+        if (state.ticks < state.nextCheck) {
             return;
         }
-        this.nextCheck = this.ticks + CHECK_INTERVAL;
+        state.nextCheck = state.ticks + CHECK_INTERVAL;
 
         // les caravanes ne passent pas l'hiver : aucune arrivée tant qu'il gèle
         if (isWinter(world)) {
@@ -41,17 +41,30 @@ export class MigrantSystem {
         const arrivals = Math.min(beds >= population ? 2 : 1, MAX_POPULATION - population);
 
         for (let i = 0; i < arrivals; i++) {
-            const tile = randomEdgeTile(this.terrain);
+            const tile = randomEdgeTile(this.terrain, {}, this.random);
             if (!tile) {
                 return;
             }
             const migrantId = spawnFromDefinition(world, this.dwarfDefinition, tile);
             const name = this.pickName(world);
             world.addComponent(migrantId, 'identity', { name });
-            assignAptitude(world, migrantId);
-            assignPersonality(world, migrantId);
+            assignAptitude(world, migrantId, this.random);
+            assignPersonality(world, migrantId, this.random);
             eventBus.emit(EVENTS.MIGRANT_ARRIVED, { entityId: migrantId, name });
         }
+    }
+
+    // calendrier des arrivées sur une entité-composant singleton : sérialisé avec le
+    // monde, il survit au chargement d'une partie
+    stateOf(world) {
+        const existing = world.query('immigration')[0];
+        if (existing !== undefined) {
+            return world.getComponent(existing, 'immigration');
+        }
+        const stateId = world.createEntity();
+        const state = { ticks: 0, nextCheck: FIRST_CHECK_TICK };
+        world.addComponent(stateId, 'immigration', state);
+        return state;
     }
 
     pickName(world) {
@@ -61,8 +74,8 @@ export class MigrantSystem {
         const names = this.dwarfDefinition.names;
         const available = names.filter((name) => !used.has(name));
         if (available.length > 0) {
-            return available[Math.floor(Math.random() * available.length)];
+            return available[Math.floor(this.random() * available.length)];
         }
-        return `${names[Math.floor(Math.random() * names.length)]} II`;
+        return `${names[Math.floor(this.random() * names.length)]} II`;
     }
 }

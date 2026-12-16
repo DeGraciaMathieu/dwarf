@@ -39,11 +39,11 @@ function skillFactor(world, entityId, jobType) {
 }
 
 // au spawn : un nain se découvre une spécialité, pour différencier la population
-export function assignAptitude(world, entityId) {
+export function assignAptitude(world, entityId, random = Math.random) {
     const skills = world.getComponent(entityId, 'skills');
     if (!skills) {
         return;
     }
-    const category = SKILL_CATEGORIES[Math.floor(Math.random() * SKILL_CATEGORIES.length)];
+    const category = SKILL_CATEGORIES[Math.floor(random() * SKILL_CATEGORIES.length)];
     skills[category] = SPECIALIST_LEVEL;
 }

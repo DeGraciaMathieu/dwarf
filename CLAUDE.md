@@ -14,7 +14,9 @@ Simulation de colonie à la Dwarf Fortress dans le navigateur : des nains autono
 
 - **Code en anglais, textes UI / journal / commits en français.**
 - **ECS strict** : les composants sont des données pures (jamais de méthodes) ; toute la logique vit dans les systèmes ; les entités ne sont que des identifiants.
-- **Ordre des systèmes déterministe**, déclaré une seule fois dans `src/main.js`. Un tick = tous les systèmes dans l'ordre, puis `eventBus.flush()`.
+- **Ordre des systèmes déterministe**, déclaré une seule fois dans `src/systems/registerSystems.js`, partagé par `src/main.js` et le harnais de tests. Un tick = tous les systèmes dans l'ordre, puis `eventBus.flush()`.
+- **Hasard injecté, jamais `Math.random` en dur** : tout tirage passe par un `random` reçu en paramètre (dernier argument, défaut `Math.random`). Le jeu injecte le RNG à graine de `src/core/random.js` : même graine → même partie.
+- **Tout état durable vit dans les composants** (souvent une entité-composant singleton) ou dans les réglages du joueur sauvegardés par `save.js` — jamais dans un champ de système, qu'un chargement remettrait à zéro.
 - **Événements = faits accomplis uniquement** (`wall.dug`, `dwarf.died`), nommés `domaine.verbe-au-passé`, déclarés dans `src/events/events.js`. La logique de tick lit et écrit les composants directement ; le bus sert aux réactions transverses (journal, moral). Jamais d'événement impératif (« fais ceci »).
 - **L'arbitre décide, les exécutants obéissent** : seul `arbiterSystem.js` écrit `activity` pour les nains. Un système exécutant filtre sur `activity.type` et ne décide jamais lui-même d'un changement de comportement.
 - **Contenu piloté par les données** : créatures, objets, tuiles, plantes et recettes vivent dans `src/data/*.json`. Ajouter du contenu ne doit pas demander de nouveau code si les composants existent déjà.

@@ -24,7 +24,7 @@ Enrichir la représentation du moral en une **pile de pensées horodatées** : c
 
 ## Exigences fonctionnelles
 1. Chaque nain porte un composant `thoughts` : une liste de pensées, chacune avec un type, un delta de moral, un tick d'ajout et un tick d'expiration.
-2. Les événements déjà consommés par `moraleSystem.js` (`DWARF_ATE`, `DWARF_DRANK`, `DWARF_DRANK_BEER`, `DWARF_WOKE`, `GOBLIN_SLAIN`, `DWARF_INJURED`, `DWARF_HUNGRY`, `DWARF_THIRSTY`, `DWARF_FLEES`, `DWARF_DIED`, `CORPSE_BURIED`) ajoutent une **pensée** dont le delta provient de la table `EFFECTS` inchangée, plutôt que d'ajuster directement `morale.value`.
+2. Les événements déjà consommés par `moraleSystem.js` (`DWARF_ATE`, `DWARF_DRANK`, `DWARF_DRANK_BEER`, `DWARF_WOKE`, `GOBLIN_SLAIN`, `DWARF_INJURED`, `DWARF_HUNGRY`, `DWARF_THIRSTY`, `DWARF_FLED`, `DWARF_DIED`, `CORPSE_BURIED`) ajoutent une **pensée** dont le delta provient de la table `EFFECTS` inchangée, plutôt que d'ajuster directement `morale.value`.
 3. À chaque tick, les pensées expirées sont purgées, et `morale.value` est recalculé : `baseline` + somme des deltas des pensées actives, borné à `[0, max]`.
 4. Les effets **continus/de proximité** (brasero `comfortOfHome`, puanteur du cadavre `stenchOfDecay`) restent gérés comme aujourd'hui (ce sont des ajustements par tick, pas des événements ponctuels) — soit sous forme de pensée à durée courte rafraîchie tant que la source persiste, soit conservés en ajustement direct (voir décision).
 5. La fiche d'inspection (`ui/inspectionPanel.js`) liste les pensées actives du nain sélectionné avec leur libellé français et leur signe (positif/négatif).

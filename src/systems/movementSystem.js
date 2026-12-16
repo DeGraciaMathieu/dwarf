@@ -1,6 +1,7 @@
 export class MovementSystem {
-    constructor(terrain) {
+    constructor(terrain, random = Math.random) {
         this.terrain = terrain;
+        this.random = random;
     }
 
     update(world) {
@@ -11,8 +12,8 @@ export class MovementSystem {
             }
             const position = world.getComponent(entityId, 'position');
             const hostile = world.getComponent(entityId, 'hostile') !== undefined;
-            const dx = Math.floor(Math.random() * 3) - 1;
-            const dy = Math.floor(Math.random() * 3) - 1;
+            const dx = Math.floor(this.random() * 3) - 1;
+            const dy = Math.floor(this.random() * 3) - 1;
             if (this.terrain.isWalkable(position.x + dx, position.y + dy, { hostile })) {
                 position.x += dx;
                 position.y += dy;

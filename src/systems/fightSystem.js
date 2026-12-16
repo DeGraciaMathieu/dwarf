@@ -18,7 +18,7 @@ export class FightSystem {
             }
             if (!fighting) {
                 world.addComponent(entityId, 'fighting', {});
-                eventBus.emit(EVENTS.DWARF_FIGHTS, { entityId });
+                eventBus.emit(EVENTS.DWARF_ENGAGED, { entityId });
             }
             this.engage(world, entityId);
         }

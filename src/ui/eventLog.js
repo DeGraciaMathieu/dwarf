@@ -76,10 +76,10 @@ export class EventLog {
         eventBus.on(EVENTS.MIGRANT_ARRIVED, ({ name }) => {
             this.append(`Un migrant est arrivé : ${name} !`, false, true);
         });
-        eventBus.on(EVENTS.DWARF_FLEES, ({ entityId }) => {
+        eventBus.on(EVENTS.DWARF_FLED, ({ entityId }) => {
             this.append(`${dwarfName(entityId)} détale devant un gobelin !`, false, true);
         });
-        eventBus.on(EVENTS.DWARF_FIGHTS, ({ entityId }) => {
+        eventBus.on(EVENTS.DWARF_ENGAGED, ({ entityId }) => {
             this.append(`${dwarfName(entityId)} charge un gobelin !`, false, true);
         });
         eventBus.on(EVENTS.DWARF_INJURED, ({ entityId }) => {
@@ -155,7 +155,7 @@ export class EventLog {
         eventBus.on(EVENTS.DWARF_DRUNK, ({ entityId }) => {
             this.append(`${dwarfName(entityId)} est ivre !`, true);
         });
-        eventBus.on(EVENTS.DWARF_BRAWLS, ({ entityId }) => {
+        eventBus.on(EVENTS.DWARF_BRAWLED, ({ entityId }) => {
             this.append(`${dwarfName(entityId)} cherche la bagarre !`, true, true);
         });
         eventBus.on(EVENTS.DWARF_SOBERED, ({ entityId }) => {

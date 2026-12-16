@@ -1,7 +1,8 @@
 import { PRIORITY_CATEGORIES, PRIORITY_MIN, PRIORITY_MAX } from '../systems/workPriorities.js';
 
 // Gauges de priorité coloniale : un curseur par catégorie de labeur. La valeur n'est
-// modifiée que par le joueur (aucune écriture externe), donc rendu une seule fois.
+// modifiée que par le joueur ; seul un chargement de partie la change de l'extérieur,
+// d'où `refresh()` appelé après restauration.
 export class PrioritiesPanel {
     constructor(element, priorities) {
         this.element = element;
@@ -13,6 +14,10 @@ export class PrioritiesPanel {
             }
             this.priorities[input.dataset.category] = Number(input.value);
         });
+        this.refresh();
+    }
+
+    refresh() {
         this.element.innerHTML = PRIORITY_CATEGORIES.map(({ key, label }) => `
             <div class="priority">
                 <span class="priority-label">${label}</span>

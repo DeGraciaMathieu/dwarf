@@ -28,7 +28,7 @@ Faire émerger des affinités (amitiés, rivalités) entre nains qui se côtoien
 2. Quand le besoin `social` est bas, `arbiterSystem.js` peut choisir l'activité `socialize` (score intermédiaire, en dessous des activités de survie et de combat, au-dessus de `work`/`wander`).
 3. Un nain en `socialize` rejoint un autre nain proche disponible ; à portée l'un de l'autre, tous deux voient leur besoin `social` remonter.
 4. Socialiser côte à côte augmente l'affinité mutuelle enregistrée dans `relationships` ; au-delà d'un palier positif, la paire devient « amie ».
-5. Les affinités peuvent devenir négatives (rivalité) sur les faits accomplis conflictuels déjà émis (au minimum `dwarf.brawls` entre les deux nains) ; au-delà d'un palier négatif, la paire devient « rivale ».
+5. Les affinités peuvent devenir négatives (rivalité) sur les faits accomplis conflictuels déjà émis (au minimum `dwarf.brawled` entre les deux nains) ; au-delà d'un palier négatif, la paire devient « rivale ».
 6. À la mort d'un nain (`dwarf.died`), `moraleSystem.js` applique un malus de moral supplémentaire aux nains ayant une affinité positive forte avec le défunt, proportionné à l'affinité.
 7. `inspectionPanel.js` affiche les relations marquantes du nain inspecté (amis et rivaux, avec leur nom).
 
@@ -48,7 +48,7 @@ La rivalité sociale doit-elle **influencer** l'arbitrage de la rixe (`brawlSyst
 ## Critères d'acceptation
 - Un nain dont le besoin `social` est au plancher finit par adopter l'activité `socialize` quand aucun besoin de survie ni danger n'est prioritaire.
 - Deux nains qui socialisent à proximité voient leur besoin `social` remonter et leur affinité mutuelle croître dans `relationships`.
-- Deux nains qui se battent en rixe (`dwarf.brawls`) voient leur affinité mutuelle décroître.
+- Deux nains qui se battent en rixe (`dwarf.brawled`) voient leur affinité mutuelle décroître.
 - À la mort d'un nain, un ami proche subit un malus de moral strictement supérieur à celui d'un simple témoin.
 - La fiche d'inspection d'un nain lié affiche au moins un ami ou un rival nommé.
 - L'affinité vers un nain mort ne provoque ni erreur ni entrée fantôme dans l'UI.

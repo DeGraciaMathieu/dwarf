@@ -92,8 +92,9 @@ test('saisons : aucun migrant n\'arrive en hiver, les arrivées reprennent au pr
     addBread(colony.world, 7, 1);
     addBed(colony.world, 5, 2);
     const migrants = new MigrantSystem(colony.terrain, data.creatures.dwarf);
-    migrants.ticks = 900;
-    migrants.nextCheck = 900;
+    const schedule = migrants.stateOf(colony.world);
+    schedule.ticks = 900;
+    schedule.nextCheck = 900;
     const arrivals = colony.collect(EVENTS.MIGRANT_ARRIVED);
 
     seasonTicks(colony.world, 1800); // hiver
@@ -102,7 +103,7 @@ test('saisons : aucun migrant n\'arrive en hiver, les arrivées reprennent au pr
     assert.equal(arrivals.length, 0, 'pas de migrant en hiver');
 
     seasonTicks(colony.world, 0); // printemps
-    migrants.nextCheck = migrants.ticks;
+    schedule.nextCheck = schedule.ticks;
     migrants.update(colony.world, colony.bus);
     colony.bus.flush();
     assert.ok(arrivals.length >= 1, 'les migrants reviennent au printemps');

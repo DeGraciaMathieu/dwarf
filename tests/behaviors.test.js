@@ -24,7 +24,7 @@ test('fuite : le nain lâche son job et le job retourne en file', () => {
     const colony = setupColony(openTerrain(30, 5));
     const dwarf = addDwarf(colony.world, 15, 2, { courage: 2 });
     colony.jobBoard.post({ type: 'dig', target: { x: 0, y: 0 } });
-    const fled = colony.collect(EVENTS.DWARF_FLEES);
+    const fled = colony.collect(EVENTS.DWARF_FLED);
     colony.run(5);
     assert.notEqual(colony.world.getComponent(dwarf, 'currentJob'), undefined);
     addGoblin(colony.world, 13, 2);
@@ -53,7 +53,7 @@ test('combat : le brave charge et terrasse le gobelin', () => {
     const dwarf = addDwarf(colony.world, 0, 0);
     addGoblin(colony.world, 6, 0, { health: 8 });
     const events = [];
-    colony.bus.on(EVENTS.DWARF_FIGHTS, () => events.push('charge'));
+    colony.bus.on(EVENTS.DWARF_ENGAGED, () => events.push('charge'));
     colony.bus.on(EVENTS.GOBLIN_SLAIN, () => events.push('terrassé'));
     colony.run(40);
     assert.deepEqual(events, ['charge', 'terrassé']);

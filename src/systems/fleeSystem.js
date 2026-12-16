@@ -26,7 +26,7 @@ export class FleeSystem {
             }
             if (activity.type === 'flee' && !fleeing) {
                 world.addComponent(entityId, 'fleeing', {});
-                eventBus.emit(EVENTS.DWARF_FLEES, { entityId });
+                eventBus.emit(EVENTS.DWARF_FLED, { entityId });
             } else if (activity.type === 'hold' && fleeing) {
                 world.removeComponent(entityId, 'fleeing');
             }

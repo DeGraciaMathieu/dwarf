@@ -48,7 +48,21 @@ const FORD_COUNT = 2;
 const GENERATION_ATTEMPTS = 20;
 const MIN_CONNECTIVITY = 0.8;
 
-export function generateTerrain(width, height, tileDefinitions) {
+// RNG de la génération en cours : posé le temps d'un appel à `generateTerrain`
+// (évite de le faire transiter par chaque fonction de creusement)
+let rng = Math.random;
+
+export function generateTerrain(width, height, tileDefinitions, random = Math.random) {
+    const previous = rng;
+    rng = random;
+    try {
+        return generate(width, height, tileDefinitions);
+    } finally {
+        rng = previous;
+    }
+}
+
+function generate(width, height, tileDefinitions) {
     let terrain;
     let boundary;
     for (let attempt = 0; attempt < GENERATION_ATTEMPTS; attempt++) {
@@ -165,7 +179,7 @@ function carveRiver(tiles, width, height, boundary) {
     const columns = [];
     let x = Math.floor(width * RIVER_START_RATIO);
     for (let y = 0; y < height; y++) {
-        x = Math.max(2, Math.min(boundary[y] - RIVER_WIDTH - 2, x + Math.floor(Math.random() * 3) - 1));
+        x = Math.max(2, Math.min(boundary[y] - RIVER_WIDTH - 2, x + Math.floor(rng() * 3) - 1));
         columns.push(x);
         for (let dx = 0; dx < RIVER_WIDTH; dx++) {
             tiles[y][x + dx] = 'water';
@@ -197,26 +211,26 @@ function mountainBoundary(width, height) {
     const boundary = [];
     for (let y = 0; y < height; y++) {
         boundary.push(x);
-        x = Math.max(min, Math.min(max, x + Math.floor(Math.random() * 3) - 1));
+        x = Math.max(min, Math.min(max, x + Math.floor(rng() * 3) - 1));
     }
     return boundary;
 }
 
 function scatterPatches(tiles, width, height, boundary, { count, minRadius, maxRadius, fill, type }) {
     for (let i = 0; i < count; i++) {
-        const cy = 1 + Math.floor(Math.random() * (height - 2));
+        const cy = 1 + Math.floor(rng() * (height - 2));
         const plainWidth = boundary[cy] - 2;
         if (plainWidth < 1) {
             continue;
         }
-        const cx = 1 + Math.floor(Math.random() * plainWidth);
-        const radius = minRadius + Math.floor(Math.random() * (maxRadius - minRadius + 1));
+        const cx = 1 + Math.floor(rng() * plainWidth);
+        const radius = minRadius + Math.floor(rng() * (maxRadius - minRadius + 1));
         for (let dy = -radius; dy <= radius; dy++) {
             for (let dx = -radius; dx <= radius; dx++) {
                 const x = cx + dx;
                 const y = cy + dy;
                 const inPlain = x > 0 && y > 0 && y < height - 1 && x < boundary[y];
-                if (inPlain && tiles[y][x] === 'floor' && Math.random() < fill) {
+                if (inPlain && tiles[y][x] === 'floor' && rng() < fill) {
                     tiles[y][x] = type;
                 }
             }
@@ -228,20 +242,20 @@ function scatterPatches(tiles, width, height, boundary, { count, minRadius, maxR
 // atteignables en creusant. Symétrique de scatterPatches mais côté montagne.
 function scatterVeins(tiles, width, height, boundary, { count, minRadius, maxRadius, fill }) {
     for (let i = 0; i < count; i++) {
-        const cy = 1 + Math.floor(Math.random() * (height - 2));
+        const cy = 1 + Math.floor(rng() * (height - 2));
         const mountainWidth = width - 1 - boundary[cy];
         if (mountainWidth < 1) {
             continue;
         }
-        const cx = boundary[cy] + Math.floor(Math.random() * mountainWidth);
-        const radius = minRadius + Math.floor(Math.random() * (maxRadius - minRadius + 1));
+        const cx = boundary[cy] + Math.floor(rng() * mountainWidth);
+        const radius = minRadius + Math.floor(rng() * (maxRadius - minRadius + 1));
         for (let dy = -radius; dy <= radius; dy++) {
             for (let dx = -radius; dx <= radius; dx++) {
                 const x = cx + dx;
                 const y = cy + dy;
                 const inMountain =
                     x > 0 && x < width - 1 && y > 0 && y < height - 1 && x >= boundary[y];
-                if (inMountain && tiles[y][x] === 'wall' && Math.random() < fill) {
+                if (inMountain && tiles[y][x] === 'wall' && rng() < fill) {
                     tiles[y][x] = 'ore';
                 }
             }
@@ -258,7 +272,7 @@ function carveCaves(terrain, boundary) {
     const count = Math.max(1, Math.floor(width * height * CAVE_DENSITY));
     const centers = [];
     for (let i = 0; i < count; i++) {
-        const cy = 1 + Math.floor(Math.random() * (height - 2));
+        const cy = 1 + Math.floor(rng() * (height - 2));
         // marge = rayon + ondulation possible de la frontière sur les lignes du blob
         // (±1/ligne) + 1 mur : garantit que la grotte reste scellée, pas seulement sur
         // la ligne du centre
@@ -267,8 +281,8 @@ function carveCaves(terrain, boundary) {
         if (space < 1) {
             continue;
         }
-        const cx = minX + Math.floor(Math.random() * space);
-        const radius = CAVE_MIN_RADIUS + Math.floor(Math.random() * (CAVE_MAX_RADIUS - CAVE_MIN_RADIUS + 1));
+        const cx = minX + Math.floor(rng() * space);
+        const radius = CAVE_MIN_RADIUS + Math.floor(rng() * (CAVE_MAX_RADIUS - CAVE_MIN_RADIUS + 1));
         carvePocket(terrain, boundary, cx, cy, radius);
         centers.push({ x: cx, y: cy });
     }
@@ -294,7 +308,7 @@ function carvePocket(terrain, boundary, cx, cy, radius) {
             const isCenter = dx === 0 && dy === 0;
             if (isCenter) {
                 terrain.set(x, y, 'floor');
-            } else if (terrain.get(x, y) === 'wall' && Math.random() < CAVE_FILL) {
+            } else if (terrain.get(x, y) === 'wall' && rng() < CAVE_FILL) {
                 terrain.set(x, y, 'floor');
             }
         }
@@ -308,7 +322,7 @@ function carveTunnel(terrain, boundary, from, to) {
     let { x, y } = from;
     let guard = 0;
     while ((x !== to.x || y !== to.y) && guard++ < width * height) {
-        if (x !== to.x && (y === to.y || Math.random() < 0.5)) {
+        if (x !== to.x && (y === to.y || rng() < 0.5)) {
             x += Math.sign(to.x - x);
         } else if (y !== to.y) {
             y += Math.sign(to.y - y);
@@ -323,7 +337,7 @@ function carveTunnel(terrain, boundary, from, to) {
 
 const EDGE_MARGIN = 3;
 
-export function randomEdgeTile(terrain, movement = {}) {
+export function randomEdgeTile(terrain, movement = {}, random = Math.random) {
     const candidates = [];
     for (let y = 0; y < terrain.height; y++) {
         for (let x = 0; x < terrain.width; x++) {
@@ -340,7 +354,7 @@ export function randomEdgeTile(terrain, movement = {}) {
     if (candidates.length === 0) {
         return null;
     }
-    return candidates[Math.floor(Math.random() * candidates.length)];
+    return candidates[Math.floor(random() * candidates.length)];
 }
 
 export function largestWalkableRegion(terrain) {
