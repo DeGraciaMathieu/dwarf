@@ -1,6 +1,6 @@
 import { EVENTS } from '../events/events.js';
 import { approach } from './jobMovement.js';
-import { workEffort } from './workEffort.js';
+import { workEffort, gainExperience } from './workEffort.js';
 
 const DEMOLISH_TICKS = 8;
 
@@ -36,6 +36,7 @@ export class DemolishSystem {
                 continue;
             }
             currentJob.progress += workEffort(world, entityId, currentJob.job.type);
+            gainExperience(world, entityId, currentJob.job.type);
             if (currentJob.progress >= DEMOLISH_TICKS) {
                 this.demolish(world, currentJob.job, target);
                 this.jobBoard.complete(currentJob.job);

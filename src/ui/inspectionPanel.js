@@ -1,6 +1,7 @@
 import { FRIEND_THRESHOLD, RIVAL_THRESHOLD } from '../systems/socializeSystem.js';
 import { roomQuality } from '../systems/sleepSystem.js';
 import { THOUGHT_LABELS } from '../systems/moraleSystem.js';
+import { progressToNextLevel, SKILL_TITLES } from '../systems/workEffort.js';
 
 const ACTIVITY_LABELS = {
     fight: 'Combat !',
@@ -234,11 +235,21 @@ export class InspectionPanel {
         if (!skills) {
             return '';
         }
-        const notable = Object.entries(skills).filter(([, level]) => level > 0);
-        const text = notable.length
-            ? notable.map(([name, level]) => `${SKILL_LABELS[name] ?? name} niv. ${level}`).join(', ')
-            : 'Généraliste';
-        return `<p class="aptitudes">Aptitudes : ${text}</p>`;
+        const experience = this.world.getComponent(this.selectedId, 'experience') ?? {};
+        const notable = Object.entries(skills)
+            .filter(([name, level]) => level > 0 || experience[name] > 0)
+            .sort(([, a], [, b]) => b - a);
+        if (!notable.length) {
+            return '<p class="aptitudes">Aptitudes : Généraliste</p>';
+        }
+        const rows = notable.map(([name, level]) => {
+            const progress = progressToNextLevel(level, experience[name]);
+            const bar = progress === null
+                ? '<span class="skill-max">max.</span>'
+                : `<span class="skill-bar" title="Vers le niveau ${level + 1}"><span style="width:${Math.round(progress * 100)}%"></span></span>`;
+            return `<li><span>${SKILL_LABELS[name] ?? name}</span><span class="skill-title">${SKILL_TITLES[level]} · niv. ${level}</span>${bar}</li>`;
+        }).join('');
+        return `<div class="aptitudes">Aptitudes<ul class="skill-list">${rows}</ul></div>`;
     }
 
     describeActivity(activity, currentJob) {

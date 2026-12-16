@@ -1,6 +1,6 @@
 import { EVENTS } from '../events/events.js';
 import { approach } from './jobMovement.js';
-import { workEffort } from './workEffort.js';
+import { workEffort, gainExperience } from './workEffort.js';
 import { spawnFromDefinition } from '../core/spawn.js';
 
 const FISH_TICKS = 40;
@@ -43,6 +43,7 @@ export class FishSystem {
                 continue;
             }
             currentJob.progress += workEffort(world, entityId, currentJob.job.type);
+            gainExperience(world, entityId, currentJob.job.type);
             if (currentJob.progress < FISH_TICKS) {
                 continue;
             }

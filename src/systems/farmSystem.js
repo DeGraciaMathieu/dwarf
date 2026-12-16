@@ -1,7 +1,7 @@
 import { EVENTS } from '../events/events.js';
 import { approach } from './jobMovement.js';
 import { spawnFromDefinition } from '../core/spawn.js';
-import { workEffort } from './workEffort.js';
+import { workEffort, gainExperience } from './workEffort.js';
 import { isWinter } from './seasonSystem.js';
 
 const PLANT_TICKS = 5;
@@ -120,6 +120,7 @@ export class FarmSystem {
             return 'moving';
         }
         currentJob.progress += workEffort(world, entityId, currentJob.job.type);
+        gainExperience(world, entityId, currentJob.job.type);
         return currentJob.progress >= requiredTicks ? 'done' : 'working';
     }
 }

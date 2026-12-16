@@ -1,7 +1,7 @@
 import { EVENTS } from '../events/events.js';
 import { approach } from './jobMovement.js';
 import { spawnFromDefinition } from '../core/spawn.js';
-import { workEffort } from './workEffort.js';
+import { workEffort, gainExperience } from './workEffort.js';
 
 const DIG_TICKS = 10;
 
@@ -30,6 +30,7 @@ export class DigSystem {
                 continue;
             }
             currentJob.progress += workEffort(world, entityId, currentJob.job.type);
+            gainExperience(world, entityId, currentJob.job.type);
             if (currentJob.progress >= DIG_TICKS) {
                 const dug = this.terrain.get(target.x, target.y);
                 this.terrain.set(target.x, target.y, 'floor');

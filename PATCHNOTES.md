@@ -2,6 +2,14 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — C'est en forgeant qu'on devient forgeron
+
+- **Les nains progressent en travaillant** : chaque coup de pioche, de hache, de marteau ou de bêche fait gagner de l'expérience dans l'aptitude correspondante (minage, bûcheronnage, artisanat, construction, agriculture, pêche).
+- **Six rangs, de débutant à maître** : apprenti, compétent, confirmé, expert, puis maître (niveau 5). Chaque niveau accélère le travail, jusqu'à deux fois et demie plus vite qu'un débutant.
+- **Le journal salue les progrès** : « Urist devient mineur confirmé (niv. 3). » Les rangs d'expert et de maître figurent parmi les **événements marquants**.
+- **Fiche du nain enrichie** : chaque aptitude pratiquée affiche son rang, son niveau et une barre de progression vers le niveau suivant.
+- Les spécialistes de naissance gardent leur avance, et la progression est conservée par **Sauver / Charger**.
+
 ## 2026-12-16 — Maître de son immigration
 
 - **Nouveau panneau « Immigration »** : la case **Accueillir les migrants** ouvre ou ferme la colonie, et le curseur **Population souhaitée** (1 à 12 nains) plafonne la croissance.
