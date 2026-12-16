@@ -185,7 +185,7 @@ async function main() {
 
     const game = { world, terrain, jobBoard, ...zones, settings };
     document.getElementById('save-game').addEventListener('click', () => {
-        localStorage.setItem('dwarf.save', JSON.stringify(serializeGame(game, { seed: hud.seed, tick })));
+        localStorage.setItem('dwarf.save', JSON.stringify(serializeGame(game, { seed: hud.seed, tick, rngState: random.getState() })));
         eventLog.append('Partie sauvegardée.');
     });
     document.getElementById('load-game').addEventListener('click', () => {
@@ -197,6 +197,9 @@ async function main() {
         try {
             const meta = restoreGame(game, JSON.parse(raw));
             tick = meta.tick ?? tick;
+            if (meta.rngState !== undefined) {
+                random.setState(meta.rngState);
+            }
             hud.seed = meta.seed ?? null;
         } catch (error) {
             eventLog.append(`Sauvegarde illisible : ${error.message}`);

@@ -2,6 +2,11 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Des sauvegardes fidèles
+
+- **Une partie chargée reprend exactement où elle s'était arrêtée** : le hasard est sauvegardé avec la partie, donc les vagues, les migrants, les événements et les errances suivent le même cours que si l'on n'avait jamais quitté.
+- Correction : après un chargement, les **pensées des nains** (« a bien dormi », « a vu quelqu'un mourir »…) duraient bien trop longtemps. Leur horloge est désormais sauvegardée.
+
 ## 2026-12-16 — Les caravanes marchandes
 
 - **Une caravane passe régulièrement** (jamais l'hiver) : « Une caravane marchande approche du comptoir. » Le bandeau du haut indique quand elle arrive et combien de temps elle reste.

@@ -135,7 +135,11 @@ export class MoraleSystem {
     }
 
     update(world) {
-        this.tick++;
+        // l'horloge des pensées vit dans une entité-composant singleton (sauvegardée) ;
+        // `this.tick` n'en est que le reflet pour le tick courant
+        const clock = this.clockOf(world);
+        clock.tick++;
+        this.tick = clock.tick;
         for (const event of this.pending) {
             this.apply(world, event);
         }
@@ -284,6 +288,17 @@ export class MoraleSystem {
             addedAtTick: this.tick,
             expiresAtTick: this.tick + (THOUGHT_TTL[type] ?? DEFAULT_TTL),
         });
+    }
+
+    clockOf(world) {
+        const existing = world.query('moraleClock')[0];
+        if (existing !== undefined) {
+            return world.getComponent(existing, 'moraleClock');
+        }
+        const clockId = world.createEntity();
+        const clock = { tick: 0 };
+        world.addComponent(clockId, 'moraleClock', clock);
+        return clock;
     }
 
     // pile auto-purgeante : on retire les pensées expirées (affichage), le retour du
