@@ -126,8 +126,10 @@ export class RandomEventSystem {
             const crop = world.getComponent(cropId, 'crop');
             crop.growth = crop.matureAt;
             const renderable = world.getComponent(cropId, 'renderable');
-            renderable.glyph = this.definitions.plant.mature.glyph;
-            renderable.color = this.definitions.plant.mature.color;
+            // chaque culture mûrit selon sa propre plante (repli : la plante par défaut)
+            const plant = this.definitions.plants?.[crop.plant] ?? this.definitions.plant;
+            renderable.glyph = plant.mature.glyph;
+            renderable.color = plant.mature.color;
         }
         eventBus.emit(EVENTS.EVENT_HARVEST_BOON, { count: crops.length });
     }

@@ -1,6 +1,6 @@
 # PRD I31 — Variété de biomes et de ressources
 
-**Lot :** I — Rejouabilité · **Point :** 31 · **Statut :** 🔲 À faire · **Impact / Effort :** Moyen / Moyen
+**Lot :** I — Rejouabilité · **Point :** 31 · **Statut :** ✅ Fait · **Impact / Effort :** Moyen / Moyen
 
 ## Problème
 
@@ -48,6 +48,12 @@ Introduire de la variété d'embarquement sans nouveau moteur : (a) plusieurs **
 ## Décision à trancher avant implémentation
 
 Le biome est-il **choisi par le joueur à l'embarquement** (crochet UI vers I29, un écran de sélection de site) ou **tiré au sort par carte** (rejouabilité passive, zéro UI) ? Le premier renforce l'agentivité et se combine à I29 ; le second est livrable seul et immédiatement. Trancher conditionne l'ampleur du travail UI.
+
+## Décisions retenues (implémentation)
+
+- **Choix à l'embarquement**, avec « Au hasard » par défaut (tiré avec la graine : même graine, même biome). Quatre biomes en données (`biomes.json`) : vallée tempérée (génération d'origine, inchangée), forêt profonde, plateau rocailleux, toundra gelée — chacun avec sa palette de sol.
+- **Gemme** : tuile `gem` en veines au cœur de la montagne (plateau, toundra), butin `gem`, débouché = la caravane (`tradeGood`, valeur 30). Le butin de minage devient une donnée de tuile (`drop`).
+- **Blé** : culture `wheat` (outil *Champ de blé*), récolte comestible, brassable et cuisinable. La case de champ porte la plante à semer.
 
 ## Critères d'acceptation
 

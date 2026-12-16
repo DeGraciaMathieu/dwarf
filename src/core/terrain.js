@@ -26,39 +26,49 @@ export class Terrain {
     }
 }
 
-const MOUNTAIN_MIN_RATIO = 0.5;
-const MOUNTAIN_MAX_RATIO = 0.75;
-const MOUNTAIN_START_RATIO = 0.6;
-const OUTCROP_DENSITY = 1 / 130;
-const OUTCROP_FILL = 0.7;
-const GROVE_DENSITY = 1 / 110;
-const GROVE_FILL = 0.55;
-const VEIN_DENSITY = 1 / 200;
-const VEIN_FILL = 0.6;
-const LAKE_DENSITY = 1 / 450;
-const LAKE_FILL = 0.8;
+// paramètres de génération par défaut (vallée tempérée) ; un biome n'en surcharge
+// qu'une partie (`src/data/biomes.json` → `generation`)
+export const DEFAULT_GENERATION = {
+    mountainMinRatio: 0.5,
+    mountainMaxRatio: 0.75,
+    mountainStartRatio: 0.6,
+    outcropDensity: 1 / 130,
+    outcropFill: 0.7,
+    groveDensity: 1 / 110,
+    groveFill: 0.55,
+    veinDensity: 1 / 200,
+    veinFill: 0.6,
+    gemDensity: 0,
+    gemFill: 0.5,
+    lakeDensity: 1 / 450,
+    lakeFill: 0.8,
+    riverStartRatio: 0.25,
+    riverWidth: 2,
+};
+// les gemmes se cachent au cœur de la montagne, loin du flanc
+const GEM_DEPTH = 5;
 const CAVE_DENSITY = 1 / 300;
 const CAVE_FILL = 0.75;
 const CAVE_MIN_RADIUS = 1;
 const CAVE_MAX_RADIUS = 2;
-const RIVER_START_RATIO = 0.25;
-const RIVER_WIDTH = 2;
 const FORD_COUNT = 2;
 
 const GENERATION_ATTEMPTS = 20;
 const MIN_CONNECTIVITY = 0.8;
 
-// RNG de la génération en cours : posé le temps d'un appel à `generateTerrain`
-// (évite de le faire transiter par chaque fonction de creusement)
+// RNG et paramètres de la génération en cours : posés le temps d'un appel à
+// `generateTerrain` (évite de les faire transiter par chaque fonction de creusement)
 let rng = Math.random;
+let gen = DEFAULT_GENERATION;
 
-export function generateTerrain(width, height, tileDefinitions, random = Math.random) {
-    const previous = rng;
+export function generateTerrain(width, height, tileDefinitions, random = Math.random, generation = {}) {
+    const previous = { rng, gen };
     rng = random;
+    gen = { ...DEFAULT_GENERATION, ...generation };
     try {
         return generate(width, height, tileDefinitions);
     } finally {
-        rng = previous;
+        ({ rng, gen } = previous);
     }
 }
 
@@ -136,31 +146,39 @@ function generateCandidate(width, height, tileDefinitions) {
 
     const riverColumns = carveRiver(tiles, width, height, boundary);
     scatterPatches(tiles, width, height, boundary, {
-        count: Math.max(1, Math.floor(width * height * LAKE_DENSITY)),
+        count: Math.max(1, Math.floor(width * height * gen.lakeDensity)),
         minRadius: 1,
         maxRadius: 2,
-        fill: LAKE_FILL,
+        fill: gen.lakeFill,
         type: 'water',
     });
     scatterPatches(tiles, width, height, boundary, {
-        count: Math.floor(width * height * OUTCROP_DENSITY),
+        count: Math.floor(width * height * gen.outcropDensity),
         minRadius: 1,
         maxRadius: 2,
-        fill: OUTCROP_FILL,
+        fill: gen.outcropFill,
         type: 'wall',
     });
     scatterPatches(tiles, width, height, boundary, {
-        count: Math.floor(width * height * GROVE_DENSITY),
+        count: Math.floor(width * height * gen.groveDensity),
         minRadius: 1,
         maxRadius: 2,
-        fill: GROVE_FILL,
+        fill: gen.groveFill,
         type: 'tree',
     });
     scatterVeins(tiles, width, height, boundary, {
-        count: Math.floor(width * height * VEIN_DENSITY),
+        count: Math.floor(width * height * gen.veinDensity),
         minRadius: 1,
         maxRadius: 2,
-        fill: VEIN_FILL,
+        fill: gen.veinFill,
+    });
+    scatterVeins(tiles, width, height, boundary, {
+        count: Math.floor(width * height * gen.gemDensity),
+        minRadius: 0,
+        maxRadius: 1,
+        fill: gen.gemFill,
+        type: 'gem',
+        depth: GEM_DEPTH,
     });
     carveFords(tiles, width, height, riverColumns);
 
@@ -177,11 +195,11 @@ function generateCandidate(width, height, tileDefinitions) {
 
 function carveRiver(tiles, width, height, boundary) {
     const columns = [];
-    let x = Math.floor(width * RIVER_START_RATIO);
+    let x = Math.floor(width * gen.riverStartRatio);
     for (let y = 0; y < height; y++) {
-        x = Math.max(2, Math.min(boundary[y] - RIVER_WIDTH - 2, x + Math.floor(rng() * 3) - 1));
+        x = Math.max(2, Math.min(boundary[y] - gen.riverWidth - 2, x + Math.floor(rng() * 3) - 1));
         columns.push(x);
-        for (let dx = 0; dx < RIVER_WIDTH; dx++) {
+        for (let dx = 0; dx < gen.riverWidth; dx++) {
             tiles[y][x + dx] = 'water';
         }
     }
@@ -195,7 +213,7 @@ function carveFords(tiles, width, height, riverColumns) {
             1,
             Math.min(height - 2, Math.floor((height * i) / (FORD_COUNT + 1)))
         );
-        for (let dx = -1; dx <= RIVER_WIDTH; dx++) {
+        for (let dx = -1; dx <= gen.riverWidth; dx++) {
             const x = riverColumns[y] + dx;
             if (x > 0 && x < width - 1) {
                 tiles[y][x] = 'floor';
@@ -205,9 +223,9 @@ function carveFords(tiles, width, height, riverColumns) {
 }
 
 function mountainBoundary(width, height) {
-    const min = Math.floor(width * MOUNTAIN_MIN_RATIO);
-    const max = Math.floor(width * MOUNTAIN_MAX_RATIO);
-    let x = Math.floor(width * MOUNTAIN_START_RATIO);
+    const min = Math.floor(width * gen.mountainMinRatio);
+    const max = Math.floor(width * gen.mountainMaxRatio);
+    let x = Math.floor(width * gen.mountainStartRatio);
     const boundary = [];
     for (let y = 0; y < height; y++) {
         boundary.push(x);
@@ -240,23 +258,23 @@ function scatterPatches(tiles, width, height, boundary, { count, minRadius, maxR
 
 // Veines de minerai : des amas d'ore incrustés dans la montagne (wall → ore),
 // atteignables en creusant. Symétrique de scatterPatches mais côté montagne.
-function scatterVeins(tiles, width, height, boundary, { count, minRadius, maxRadius, fill }) {
+function scatterVeins(tiles, width, height, boundary, { count, minRadius, maxRadius, fill, type = 'ore', depth = 0 }) {
     for (let i = 0; i < count; i++) {
         const cy = 1 + Math.floor(rng() * (height - 2));
-        const mountainWidth = width - 1 - boundary[cy];
+        const mountainWidth = width - 1 - boundary[cy] - depth;
         if (mountainWidth < 1) {
             continue;
         }
-        const cx = boundary[cy] + Math.floor(rng() * mountainWidth);
+        const cx = boundary[cy] + depth + Math.floor(rng() * mountainWidth);
         const radius = minRadius + Math.floor(rng() * (maxRadius - minRadius + 1));
         for (let dy = -radius; dy <= radius; dy++) {
             for (let dx = -radius; dx <= radius; dx++) {
                 const x = cx + dx;
                 const y = cy + dy;
                 const inMountain =
-                    x > 0 && x < width - 1 && y > 0 && y < height - 1 && x >= boundary[y];
+                    x > 0 && x < width - 1 && y > 0 && y < height - 1 && x >= boundary[y] + depth;
                 if (inMountain && tiles[y][x] === 'wall' && rng() < fill) {
-                    tiles[y][x] = 'ore';
+                    tiles[y][x] = type;
                 }
             }
         }

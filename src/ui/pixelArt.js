@@ -8,6 +8,11 @@ const SPRITES = {
     'w': ['.....a.a', '.....aaa', '..aaaaab', '.aaaaaa.', 'a.aaaa..', '..a..a..', '..a..a..', '........'],
     'b': ['........', '..a..a..', '.aaaaaa.', '.aaaaabb', 'aaaaaacc', '.aaaaa..', '..a..a..', '........'],
     'D': ['a......a', 'aa....aa', 'aaa..aaa', '.aabba..', '..bcbc..', '.bbbbbb.', 'bb.bb.bb', '..b..b..'],
+    // gemme dans la roche, blé (I31)
+    '◆': ['aaaaaaaa', 'abbbabbb', 'ab.c.bbb', 'abcdc.bb', 'aaacaaaa', 'abbbabbb', 'abbbabbb', 'aaaaaaaa'],
+    "'": ['........', '........', '...a....', '..aa.a..', '...aaa..', '...a.a..', '...a....', '........'],
+    '¥': ['.a.a.a..', '.aaaaa..', '..aaa...', '.a.a.a..', '...a....', '..bab...', '...a....', '........'],
+    'ψ': ['........', '.a.a.a..', '.aaaaa..', '..aaa...', '..bbb...', '..aaa...', '..a.a...', '........'],
     // piège à pointes (J32)
     '^': ['........', '........', '.a..a..a', '.a..a..a', 'aaa.aaa.', 'bbbbbbbb', 'cccccccc', '........'],
     // marchand de la caravane (G23)
@@ -56,6 +61,10 @@ const PALETTES = {
     'G': ['#d6b05e', '#81945b', '#232d22', '#9d5343', '#d0ba91'],
     'D': ['#a95039', '#c98147', '#ffe097'],
     '^': ['#d8d2ad', '#7a5430', '#4d4030'],
+    '◆': ['#656e64', '#515c55', '#5ad0c0', '#c8f4ee'],
+    "'": ['#8a9a4a'],
+    '¥': ['#d8c060', '#a08a3a'],
+    'ψ': ['#d8c060', '#a08a3a'],
     'M': ['#7a3a5a', '#e7bb8c', '#242c22', '#a8643a', '#d8b45a'],
     'c': ['#e8dcc0', '#a8743f'],
     'x': ['#9a4a3a', '#d8a090', '#e8dcc0'],
@@ -105,20 +114,26 @@ export function drawSprite(ctx, glyph, color, x, y, size) {
     }
 }
 
-export function drawTerrain(ctx, kind, x, y, size) {
+// palette du sol propre au biome (`biomes.json` → `palette`) ; défaut : vallée tempérée
+const DEFAULT_PALETTE = {
+    ground: ['#354736', '#394b39', '#3b4c38', '#384934', '#3c4d39'],
+    accent: '#566546',
+};
+
+export function drawTerrain(ctx, kind, x, y, size, palette = DEFAULT_PALETTE) {
     const px = x * size;
     const py = y * size;
     const variation = (x * 7 + y * 13) % 5;
     const water = kind === 'water' || kind === 'bridge';
-    ctx.fillStyle = water ? '#304c53' : kind === 'ice' ? '#8baeb2' : ['#354736', '#394b39', '#3b4c38', '#384934', '#3c4d39'][variation];
+    ctx.fillStyle = water ? '#304c53' : kind === 'ice' ? '#8baeb2' : palette.ground[variation];
     ctx.fillRect(px, py, size, size);
-    ctx.fillStyle = water ? '#53777a' : kind === 'ice' ? '#b0cdca' : '#566546';
+    ctx.fillStyle = water ? '#53777a' : kind === 'ice' ? '#b0cdca' : palette.accent;
     ctx.fillRect(px + 3 + variation, py + 5, water ? 7 : 2, 1);
     ctx.fillRect(px + 12, py + 13 + variation, water ? 5 : 2, 1);
-    if (kind === 'wall' || kind === 'ore') {
+    if (kind === 'wall' || kind === 'ore' || kind === 'gem') {
         ctx.fillStyle = '#3b4840';
         ctx.fillRect(px, py, size, size);
-        drawSprite(ctx, kind === 'ore' ? '○' : '#', '#c29d5d', px, py, size);
+        drawSprite(ctx, { ore: '○', gem: '◆' }[kind] ?? '#', '#c29d5d', px, py, size);
     } else if (kind === 'tree' || kind === 'door' || kind === 'bridge' || kind === 'trap') {
         drawSprite(ctx, { tree: '♣', door: '+', bridge: '≡', trap: '^' }[kind], '#b79966', px, py, size);
     }

@@ -6,11 +6,11 @@ import { workEffort, gainExperience } from './workEffort.js';
 const DIG_TICKS = 10;
 
 export class DigSystem {
-    constructor(jobBoard, terrain, stoneDefinition, oreDefinition) {
+    // le butin d'une roche creusée est déclaré par sa tuile (`tiles.json` → `drop`)
+    constructor(jobBoard, terrain, itemDefinitions) {
         this.jobBoard = jobBoard;
         this.terrain = terrain;
-        this.stoneDefinition = stoneDefinition;
-        this.oreDefinition = oreDefinition;
+        this.itemDefinitions = itemDefinitions;
     }
 
     update(world, eventBus) {
@@ -34,8 +34,10 @@ export class DigSystem {
             if (currentJob.progress >= DIG_TICKS) {
                 const dug = this.terrain.get(target.x, target.y);
                 this.terrain.set(target.x, target.y, 'floor');
-                const dropped = dug === 'ore' ? this.oreDefinition : this.stoneDefinition;
-                spawnFromDefinition(world, dropped, target);
+                const drop = this.terrain.tileDefinitions[dug]?.drop;
+                if (drop) {
+                    spawnFromDefinition(world, this.itemDefinitions[drop], target);
+                }
                 this.jobBoard.complete(currentJob.job);
                 this.jobBoard.resetUnreachable(target);
                 world.removeComponent(entityId, 'currentJob');

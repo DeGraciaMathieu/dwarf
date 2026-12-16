@@ -242,5 +242,23 @@
         "glyph": "^",
         "color": "#b0a080",
         "components": {}
+    },
+    "wheat": {
+        "glyph": "ψ",
+        "color": "#d8c060",
+        "components": {
+            "food": { "nutrition": 50 },
+            "item": {},
+            "brewable": {},
+            "cookable": {}
+        }
+    },
+    "gem": {
+        "glyph": "◆",
+        "color": "#5ad0c0",
+        "components": {
+            "item": {},
+            "tradeGood": { "value": 30 }
+        }
     }
 }

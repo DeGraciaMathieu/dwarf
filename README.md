@@ -18,6 +18,9 @@ Puis ouvrir http://localhost:8000.
 
 ## Jouer
 
+À l'embarquement, choisissez un profil, une difficulté, un **biome** (vallée tempérée, forêt profonde, plateau rocailleux, toundra gelée) et, si vous le souhaitez, une graine pour rejouer une carte.
+
+
 - **Territoire → Creuser / Couper** : cliquez-glissez sur les murs et les arbres.
 - **Zones → Stockage, Champ, Chasse, Comptoir…** : peignez des zones au sol (tout gibier qui entre dans une zone de chasse est traqué ; le Comptoir accueille le surplus d'armes et d'armures que la caravane marchande vient acheter) ; **Territoire → Pêche** : sur l'eau.
 - **Construction → Mur, Atelier, Lit, Porte, Pont…** : bâtissez votre forteresse — les portes arrêtent les gobelins, pas les ponts.

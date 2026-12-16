@@ -7,13 +7,21 @@ import { isWinter } from './seasonSystem.js';
 const PLANT_TICKS = 5;
 const HARVEST_TICKS = 5;
 
+// Cultures pilotées par les données (`plants.json`) : l'étiquette d'une case de champ
+// (`farms.add(x, y, 'wheat')`) dit quoi y semer ; sans étiquette, des champignons.
+const DEFAULT_PLANT = 'mushroom';
+
 export class FarmSystem {
-    constructor(jobBoard, terrain, farms, plantDefinition, produceDefinition) {
+    constructor(jobBoard, terrain, farms, plantDefinitions, itemDefinitions) {
         this.jobBoard = jobBoard;
         this.terrain = terrain;
         this.farms = farms;
-        this.plantDefinition = plantDefinition;
-        this.produceDefinition = produceDefinition;
+        this.plantDefinitions = plantDefinitions;
+        this.itemDefinitions = itemDefinitions;
+    }
+
+    plantOf(crop) {
+        return this.plantDefinitions[crop.plant ?? DEFAULT_PLANT] ?? this.plantDefinitions[DEFAULT_PLANT];
     }
 
     update(world, eventBus) {
@@ -42,8 +50,9 @@ export class FarmSystem {
             crop.growth++;
             if (crop.growth >= crop.matureAt) {
                 const renderable = world.getComponent(cropId, 'renderable');
-                renderable.glyph = this.plantDefinition.mature.glyph;
-                renderable.color = this.plantDefinition.mature.color;
+                const { mature } = this.plantOf(crop);
+                renderable.glyph = mature.glyph;
+                renderable.color = mature.color;
             }
         }
     }
@@ -75,12 +84,15 @@ export class FarmSystem {
         if (status !== 'done') {
             return;
         }
+        const plant = this.farms.kindAt(target.x, target.y) ?? DEFAULT_PLANT;
+        const definition = this.plantDefinitions[plant] ?? this.plantDefinitions[DEFAULT_PLANT];
         const cropId = world.createEntity();
         world.addComponent(cropId, 'position', { x: target.x, y: target.y });
-        world.addComponent(cropId, 'renderable', { ...this.plantDefinition.young });
+        world.addComponent(cropId, 'renderable', { ...definition.young });
         world.addComponent(cropId, 'crop', {
+            plant,
             growth: 0,
-            matureAt: this.plantDefinition.growthTicks,
+            matureAt: definition.growthTicks,
         });
         this.jobBoard.complete(currentJob.job);
         world.removeComponent(entityId, 'currentJob');
@@ -99,8 +111,9 @@ export class FarmSystem {
                 return position.x === target.x && position.y === target.y;
             });
         if (cropId !== undefined) {
+            const produce = this.plantOf(world.getComponent(cropId, 'crop')).produce;
             world.destroyEntity(cropId);
-            spawnFromDefinition(world, this.produceDefinition, target);
+            spawnFromDefinition(world, this.itemDefinitions[produce], target);
             eventBus.emit(EVENTS.CROP_HARVESTED, { entityId });
             // une récolte fournit un ingrédient : les crafts en pénurie redeviennent tentables
             this.jobBoard.resetUnreachable();
