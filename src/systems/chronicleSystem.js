@@ -20,6 +20,7 @@ const SCORE_WEIGHTS = {
     peakPopulation: 20,
     goblinsSlain: 15,
     masterworks: 10,
+    crafted: 1,
     friendships: 5,
     deaths: -25,
 };
@@ -42,6 +43,7 @@ function newChronicle() {
         arrivals: 0,
         deaths: 0,
         goblinsSlain: 0,
+        crafted: 0,
         masterworks: 0,
         friendships: 0,
         rivalries: 0,
@@ -64,8 +66,9 @@ export class ChronicleSystem {
             this.pending.push({ type: 'death', name, cause })
         );
         eventBus.on(EVENTS.GOBLIN_SLAIN, () => this.pending.push({ type: 'goblinSlain' }));
-        eventBus.on(EVENTS.ITEM_CRAFTED, ({ label }) =>
-            this.pending.push({ type: 'masterwork', label })
+        eventBus.on(EVENTS.ITEM_CRAFTED, () => this.pending.push({ type: 'crafted' }));
+        eventBus.on(EVENTS.MASTERWORK_CRAFTED, ({ entityId, label }) =>
+            this.pending.push({ type: 'masterwork', entityId, label })
         );
         eventBus.on(EVENTS.DWARF_BEFRIENDED, ({ entityId, otherId }) =>
             this.pending.push({ type: 'friendship', entityId, otherId })
@@ -117,9 +120,14 @@ export class ChronicleSystem {
             this.pushHighlight(chronicle.deathsLog, { name: event.name, cause: event.cause });
         } else if (event.type === 'goblinSlain') {
             chronicle.goblinsSlain++;
+        } else if (event.type === 'crafted') {
+            chronicle.crafted = (chronicle.crafted ?? 0) + 1;
         } else if (event.type === 'masterwork') {
             chronicle.masterworks++;
-            this.pushHighlight(chronicle.masterworksLog, { label: event.label });
+            this.pushHighlight(chronicle.masterworksLog, {
+                label: event.label,
+                maker: this.name(world, event.entityId),
+            });
         } else if (event.type === 'friendship') {
             chronicle.friendships++;
             this.pushHighlight(chronicle.friendshipsLog, {

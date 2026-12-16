@@ -50,7 +50,7 @@ export class LegendPanel {
                     <li>Pic de population : ${chronicle.peakPopulation}</li>
                     <li>Arrivées : ${chronicle.arrivals}</li>
                     <li>Gobelins repoussés : ${chronicle.goblinsSlain}</li>
-                    <li>Chefs-d'œuvre : ${chronicle.masterworks}</li>
+                    <li>Pièces fabriquées : ${chronicle.crafted ?? 0} · Chefs-d'œuvre : ${chronicle.masterworks}</li>
                     <li>Amitiés nouées : ${chronicle.friendships} · Rivalités : ${chronicle.rivalries}</li>
                     <li>Morts : ${chronicle.deaths}</li>
                 </ul>
@@ -89,7 +89,11 @@ export class LegendPanel {
         const rivals = chronicle.rivalriesLog
             .map(({ a, b }) => `<li>${a} vs ${b}</li>`)
             .join('');
+        const masterworks = chronicle.masterworksLog
+            .map(({ label, maker }) => `<li>${label}${maker ? `, par ${maker}` : ''}</li>`)
+            .join('');
         return `
+            ${masterworks ? `<h3>Chefs-d'œuvre</h3><ul class="legend-list">${masterworks}</ul>` : ''}
             ${friends ? `<h3>Amitiés</h3><ul class="legend-list">${friends}</ul>` : ''}
             ${rivals ? `<h3>Rivalités</h3><ul class="legend-list">${rivals}</ul>` : ''}
         `;

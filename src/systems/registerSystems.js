@@ -134,7 +134,7 @@ export function registerSystems(world, {
     add(new GraveSystem(jobBoard, terrain, graves));
     add(new EquipSystem(jobBoard, terrain));
     add(new BuildSystem(jobBoard, terrain));
-    add(new CraftSystem(jobBoard, terrain, recipes, items));
+    add(new CraftSystem(jobBoard, terrain, recipes, items, random));
     add(new DemolishSystem(jobBoard, terrain));
     add(new FarmSystem(jobBoard, terrain, farms, plants.mushroom, items.mushroom));
     add(new FishSystem(jobBoard, terrain, fishingSpots, items.fish));

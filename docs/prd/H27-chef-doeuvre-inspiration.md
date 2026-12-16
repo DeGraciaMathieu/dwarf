@@ -1,6 +1,6 @@
 # PRD H27 — Chef-d'œuvre et inspiration
 
-**Lot :** H — Environnement & profondeur · **Point :** 27 · **Statut :** 🔲 À faire · **Impact / Effort :** Faible / Faible
+**Lot :** H — Environnement & profondeur · **Point :** 27 · **Statut :** ✅ Fait (armes/armures seulement ; chance par niveau d'artisanat 0/0/0/5/10/20 % ; stat ×1,5 (au moins +1) ; composant `masterwork {maker}` + teinte dorée ; événement `masterwork.crafted` ; chronique distinguant pièces fabriquées et chefs-d'œuvre, sauvegarde v3) · **Impact / Effort :** Faible / Faible
 
 ## Problème
 Toutes les pièces fabriquées sont identiques : `craftSystem.js` produit un objet strictement défini par sa recette (`recipes.json`) et sa définition (`items.json`), quel que soit le talent de l'artisan. Or `workEffort.js` module déjà la *vitesse* de fabrication selon `skills.crafting` (`SKILL_BONUS_PER_LEVEL`), mais le talent ne se traduit jamais par une *qualité* de résultat. Un maître forgeron et un débutant sortent la même épée. Il manque le petit moment de fierté et de récompense qui distingue un artisan d'exception.

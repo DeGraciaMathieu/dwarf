@@ -8,6 +8,15 @@ const SPECIALIST_LEVEL = 2;
 // Repères : un mur creusé ≈ 10 ticks → niveau 1 après ~10 murs, maître après ~250.
 export const LEVEL_THRESHOLDS = [0, 100, 300, 700, 1400, 2500];
 export const MAX_SKILL_LEVEL = LEVEL_THRESHOLDS.length - 1;
+// chef-d'œuvre (H27) : chance par niveau d'artisanat (index = niveau). Nulle jusqu'à
+// « compétent » : seul un artisan confirmé ou mieux peut se surpasser.
+const MASTERWORK_CHANCE = [0, 0, 0, 0.05, 0.1, 0.2];
+
+export function masterworkChance(world, entityId) {
+    const level = world.getComponent(entityId, 'skills')?.crafting ?? 0;
+    return MASTERWORK_CHANCE[Math.min(level, MASTERWORK_CHANCE.length - 1)];
+}
+
 // rang affiché par niveau (journal, fiche)
 export const SKILL_TITLES = ['débutant', 'apprenti', 'compétent', 'confirmé', 'expert', 'maître'];
 

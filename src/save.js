@@ -19,11 +19,26 @@ const VOLATILE_COMPONENTS = [
 
 // Version courante du format. Toute évolution incompatible incrémente ce numéro et
 // ajoute une étape à MIGRATIONS (vN → vN+1) : une vieille sauvegarde reste lisible.
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 const MIGRATIONS = {
     // v1 → v2 : apparition des réglages du joueur (priorités, objectifs) et des méta
     1: (snapshot) => ({ ...snapshot, version: 2, settings: null, meta: {} }),
+    // v2 → v3 : la chronique comptait toute fabrication comme « chef-d'œuvre » ; depuis
+    // H27, ce sont des « pièces fabriquées » et les vrais chefs-d'œuvre repartent de zéro
+    2: (snapshot) => {
+        const chronicles = Object.fromEntries(
+            Object.entries(snapshot.components.chronicle ?? {}).map(([id, chronicle]) => [
+                id,
+                { ...chronicle, crafted: chronicle.masterworks ?? 0, masterworks: 0, masterworksLog: [] },
+            ])
+        );
+        return {
+            ...snapshot,
+            version: 3,
+            components: { ...snapshot.components, chronicle: chronicles },
+        };
+    },
 };
 
 const ZONE_KEYS = [

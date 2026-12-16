@@ -14,6 +14,7 @@ const EFFECTS = {
     restedOnGround: 3,
     restedInRoom: 18,
     victory: 15,
+    masterwork: 20,
     buried: 8,
     injured: -10,
     wounded: -20,
@@ -37,6 +38,7 @@ const THOUGHT_TTL = {
     restedOnGround: 250,
     restedInRoom: 500,
     victory: 400,
+    masterwork: 800,
     buried: 400,
     injured: 300,
     wounded: 500,
@@ -71,6 +73,7 @@ export const THOUGHT_LABELS = {
     restedOnGround: 'a dormi à même le sol',
     restedInRoom: 'a dormi dans une belle chambre',
     victory: 'a terrassé un ennemi',
+    masterwork: "est fier d'un chef-d'œuvre",
     buried: 'a rendu hommage à un mort',
     injured: 'a encaissé des coups',
     wounded: 'a été grièvement blessé',
@@ -95,6 +98,9 @@ export class MoraleSystem {
         );
         eventBus.on(EVENTS.GOBLIN_SLAIN, ({ killerId }) =>
             this.pending.push({ type: 'victory', entityId: killerId })
+        );
+        eventBus.on(EVENTS.MASTERWORK_CRAFTED, ({ entityId }) =>
+            this.pending.push({ type: 'masterwork', entityId })
         );
         eventBus.on(EVENTS.DWARF_INJURED, ({ entityId }) =>
             this.pending.push({ type: 'injured', entityId })

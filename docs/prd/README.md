@@ -69,7 +69,7 @@ Convention de nommage : `<Lot><NN>-slug.md`.
 | 24 | [H24 — Qualité des pièces et confort](H24-qualite-pieces-confort.md) | Moyen / Moyen |
 | 25 | [H25 — Saisons et température](H25-saisons-temperature.md) | Moyen / Élevé |
 | 26 | [H26 — Pensées et humeurs stratifiées](H26-pensees-humeurs.md) | Moyen / Moyen |
-| 27 | [H27 — Chef-d'œuvre et inspiration](H27-chef-doeuvre-inspiration.md) | Faible / Faible |
+| 27 | [H27 — Chef-d'œuvre et inspiration](H27-chef-doeuvre-inspiration.md) ✅ | Faible / Faible |
 
 ## Lot I — Rejouabilité
 

@@ -20,6 +20,8 @@ test('chronique : agrège les faits accomplis en compteurs cohérents', () => {
     colony.bus.emit(EVENTS.DWARF_DIED, { name: 'Edric', cause: 'starvation' });
     colony.bus.emit(EVENTS.GOBLIN_SLAIN, { killerId: alice });
     colony.bus.emit(EVENTS.ITEM_CRAFTED, { entityId: alice, label: 'une épée' });
+    colony.bus.emit(EVENTS.ITEM_CRAFTED, { entityId: alice, label: 'une épée' });
+    colony.bus.emit(EVENTS.MASTERWORK_CRAFTED, { entityId: alice, label: 'une épée' });
     colony.bus.emit(EVENTS.DWARF_BEFRIENDED, { entityId: alice, otherId: bob });
     colony.bus.emit(EVENTS.DWARF_FELL_OUT, { entityId: alice, otherId: bob });
     colony.run(2);
@@ -28,13 +30,14 @@ test('chronique : agrège les faits accomplis en compteurs cohérents', () => {
     assert.equal(chronicle.arrivals, 2);
     assert.equal(chronicle.deaths, 1);
     assert.equal(chronicle.goblinsSlain, 1);
-    assert.equal(chronicle.masterworks, 1);
+    assert.equal(chronicle.crafted, 2, 'toute fabrication compte comme pièce fabriquée');
+    assert.equal(chronicle.masterworks, 1, 'seul un vrai chef-d œuvre compte comme tel');
     assert.equal(chronicle.friendships, 1);
     assert.equal(chronicle.rivalries, 1);
     assert.equal(chronicle.peakPopulation, 2);
     assert.deepEqual(chronicle.deathsLog, [{ name: 'Edric', cause: 'starvation' }]);
     assert.deepEqual(chronicle.friendshipsLog, [{ a: 'Alice', b: 'Bob' }]);
-    assert.equal(chronicleScore(chronicle), 2 * 20 + 1 * 15 + 1 * 10 + 1 * 5 - 1 * 25);
+    assert.equal(chronicleScore(chronicle), 2 * 20 + 1 * 15 + 1 * 10 + 2 * 1 + 1 * 5 - 1 * 25);
 });
 
 test('chronique : émet colony.ended exactement une fois à l extinction', () => {

@@ -161,6 +161,9 @@ export class EventLog {
             const gear = slot === 'weapon' ? 's\'arme' : 'enfile une armure';
             this.append(`${dwarfName(entityId)} ${gear}.`);
         });
+        eventBus.on(EVENTS.MASTERWORK_CRAFTED, ({ entityId, label }) => {
+            this.append(`${dwarfName(entityId)} a façonné un chef-d'œuvre : ${label} !`, false, true);
+        });
         eventBus.on(EVENTS.DWARF_LEVELED_UP, ({ entityId, skill, level }) => {
             // les hauts rangs sont des jalons marquants ; les premiers paliers, du quotidien
             this.append(

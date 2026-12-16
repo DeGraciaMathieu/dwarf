@@ -227,7 +227,8 @@ export class InspectionPanel {
         const data = this.world.getComponent(itemId, component);
         const glyph = this.world.getComponent(itemId, 'renderable')?.glyph;
         const name = EQUIPMENT_LABELS[glyph] ?? component;
-        return data ? `${name} (+${data[stat]} ${unit})` : name;
+        const master = this.world.getComponent(itemId, 'masterwork') ? ', de maître' : '';
+        return data ? `${name} (+${data[stat]} ${unit}${master})` : name;
     }
 
     aptitudes() {
