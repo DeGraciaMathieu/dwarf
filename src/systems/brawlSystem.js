@@ -30,7 +30,7 @@ export class BrawlSystem {
             }
             if (!brawling) {
                 world.addComponent(entityId, 'brawling', {});
-                eventBus.emit(EVENTS.DWARF_BRAWLS, { entityId });
+                eventBus.emit(EVENTS.DWARF_BRAWLED, { entityId });
             }
             this.approachRival(world, entityId);
         }

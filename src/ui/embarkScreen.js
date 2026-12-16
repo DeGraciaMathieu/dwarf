@@ -1,5 +1,6 @@
 // Surcouche de préparation : collecte le profil et la difficulté choisis, puis
-// se retire. Ne construit rien elle-même — elle retourne une configuration que
+// se retire. La graine (facultative) rend la partie reproductible : vide, une
+// graine aléatoire est tirée et affichée en jeu pour pouvoir la rejouer. Ne construit rien elle-même — elle retourne une configuration que
 // main.js utilise pour bâtir le monde (règle « ui/ n'exprime que des intentions »).
 export class EmbarkScreen {
     constructor(element, data) {
@@ -14,7 +15,9 @@ export class EmbarkScreen {
             this.element.querySelector('#embark-start').addEventListener('click', () => {
                 const profileId = this.selected('profile');
                 const difficultyId = this.selected('difficulty');
+                const seed = this.element.querySelector('#embark-seed').value.trim();
                 const config = {
+                    seed,
                     profile: this.data.profiles.find((profile) => profile.id === profileId),
                     difficulty: this.data.difficulties.find((difficulty) => difficulty.id === difficultyId),
                 };
@@ -40,6 +43,11 @@ export class EmbarkScreen {
                 <section>
                     <h2>Difficulté</h2>
                     ${this.data.difficulties.map((difficulty) => this.option('difficulty', difficulty)).join('')}
+                </section>
+                <section>
+                    <h2>Graine de la carte</h2>
+                    <input id="embark-seed" class="embark-seed" type="text" maxlength="32"
+                        placeholder="Laisser vide pour une carte au hasard" autocomplete="off">
                 </section>
                 <button id="embark-start">Fonder la colonie</button>
             </div>

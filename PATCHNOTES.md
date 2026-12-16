@@ -2,6 +2,15 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Des parties qui se rejouent, des sauvegardes qui n'oublient rien
+
+- **Graine de carte** : l'écran **Fonder une colonie** propose un champ **Graine de la carte**. Même graine, même profil et même difficulté donnent la même montagne, les mêmes fondateurs et le même enchaînement de vagues, de migrants et d'événements. Laissé vide, une graine est tirée au hasard.
+- **La graine s'affiche dans le bandeau du haut** : pour noter une belle carte et la rejouer, ou la partager.
+- **Les sauvegardes retiennent enfin vos réglages** : les **Priorités de travail** et les **Objectifs de production** sont restaurés par **Charger**, ainsi que la durée de la partie et sa graine.
+- **Les migrants ne se font plus attendre après un chargement** : leur calendrier d'arrivée est sauvegardé au lieu de repartir de zéro.
+- **Sauvegardes plus robustes** : une ancienne sauvegarde se charge toujours, et une sauvegarde illisible est signalée au journal sans casser la partie en cours.
+- Technique : l'ordre du tick est déclaré une seule fois (`systems/registerSystems.js`), partagé par le jeu et les tests ; tout le hasard passe par un `random` injecté (`core/random.js`) ; la sauvegarde est versionnée (`SAVE_VERSION`, migrations) ; les événements de combat sont renommés au passé (`dwarf.fled`, `dwarf.engaged`, `dwarf.brawled`).
+
 ## 2026-12-16 — La montagne en pixel art
 
 - **Fini l'ASCII, place au pixel art** : nains, gobelins, animaux, arbres, roche, minerai, meubles et objets sont désormais dessinés en petits sprites, et le sol, l'eau et la glace ont leur texture.

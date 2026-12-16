@@ -5,46 +5,8 @@ import { Terrain } from '../src/core/terrain.js';
 import { JobBoard } from '../src/core/jobBoard.js';
 import { Zone } from '../src/core/zones.js';
 import { EVENTS } from '../src/events/events.js';
-import { SeasonSystem, SEASON_LENGTH, SEASONS } from '../src/systems/seasonSystem.js';
-import { FreezeSystem } from '../src/systems/freezeSystem.js';
-import { NeedsSystem } from '../src/systems/needsSystem.js';
-import { AttritionSystem } from '../src/systems/attritionSystem.js';
-import { DrinkSystem } from '../src/systems/drinkSystem.js';
-import { MoraleSystem } from '../src/systems/moraleSystem.js';
-import { GoblinSpawnSystem } from '../src/systems/goblinSpawnSystem.js';
-import { MigrantSystem } from '../src/systems/migrantSystem.js';
-import { RandomEventSystem } from '../src/systems/randomEventSystem.js';
-import { ArbiterSystem } from '../src/systems/arbiterSystem.js';
-import { ThreatField } from '../src/systems/threatField.js';
-import { JobAssignmentSystem } from '../src/systems/jobAssignmentSystem.js';
-import { EatingSystem } from '../src/systems/eatingSystem.js';
-import { SleepSystem } from '../src/systems/sleepSystem.js';
-import { SocializeSystem } from '../src/systems/socializeSystem.js';
-import { RescueSystem } from '../src/systems/rescueSystem.js';
-import { HealSystem } from '../src/systems/healSystem.js';
-import { InjurySystem } from '../src/systems/injurySystem.js';
-import { FleeSystem } from '../src/systems/fleeSystem.js';
-import { FightSystem } from '../src/systems/fightSystem.js';
-import { BrawlSystem } from '../src/systems/brawlSystem.js';
-import { IntoxicationSystem } from '../src/systems/intoxicationSystem.js';
-import { TantrumSystem } from '../src/systems/tantrumSystem.js';
-import { DigSystem } from '../src/systems/digSystem.js';
-import { ChopSystem } from '../src/systems/chopSystem.js';
-import { HaulSystem } from '../src/systems/haulSystem.js';
-import { PerishSystem } from '../src/systems/perishSystem.js';
-import { GraveSystem } from '../src/systems/graveSystem.js';
-import { EquipSystem } from '../src/systems/equipSystem.js';
-import { BuildSystem } from '../src/systems/buildSystem.js';
-import { CraftSystem } from '../src/systems/craftSystem.js';
-import { StewardSystem } from '../src/systems/stewardSystem.js';
-import { FarmSystem } from '../src/systems/farmSystem.js';
-import { FishSystem } from '../src/systems/fishSystem.js';
-import { HostileSystem } from '../src/systems/hostileSystem.js';
-import { CombatSystem } from '../src/systems/combatSystem.js';
-import { MovementSystem } from '../src/systems/movementSystem.js';
-import { JobAlertSystem } from '../src/systems/jobAlertSystem.js';
-import { DemolishSystem } from '../src/systems/demolishSystem.js';
-import { ChronicleSystem } from '../src/systems/chronicleSystem.js';
+import { SEASON_LENGTH, SEASONS } from '../src/systems/seasonSystem.js';
+import { registerSystems, goblinArchetypes as archetypesFrom } from '../src/systems/registerSystems.js';
 
 const loadData = (file) =>
     JSON.parse(readFileSync(new URL(`../src/data/${file}`, import.meta.url)));
@@ -64,12 +26,7 @@ export const eventDefinitions = () => ({
     plant: data.plants.mushroom,
 });
 
-export const goblinArchetypes = () => ({
-    grunt: data.creatures.goblin,
-    brute: data.creatures.brute,
-    archer: data.creatures.archer,
-    chief: data.creatures.chief,
-});
+export const goblinArchetypes = () => archetypesFrom(data.creatures);
 
 export { EVENTS };
 
@@ -85,7 +42,14 @@ export function openTerrain(width, height) {
 
 export function setupColony(
     terrain,
-    { goblinSpawner = false, migrants = false, randomEvents = null, objectives = null, random = Math.random } = {}
+    {
+        goblinSpawner = false,
+        migrants = false,
+        randomEvents = null,
+        objectives = null,
+        priorities = null,
+        random = Math.random,
+    } = {}
 ) {
     const world = new World();
     const bus = new EventBus();
@@ -96,83 +60,19 @@ export function setupColony(
     const graves = new Zone();
     const infirmary = new Zone();
     const bedrooms = new Zone();
-    world.registerSystem(new SeasonSystem());
-    world.registerSystem(new FreezeSystem(terrain, random));
-    world.registerSystem(
-        new NeedsSystem([
-            { component: 'hunger', event: EVENTS.DWARF_HUNGRY },
-            { component: 'thirst', event: EVENTS.DWARF_THIRSTY },
-            { component: 'fatigue', event: EVENTS.DWARF_TIRED },
-            { component: 'social', event: EVENTS.DWARF_LONELY },
-        ])
-    );
-    world.registerSystem(
-        new AttritionSystem(jobBoard, data.items.corpse, [
-            {
-                component: 'hunger',
-                marker: 'starving',
-                event: EVENTS.DWARF_STARVING,
-                healthDecay: 0.15,
-                moraleDecay: 0.2,
-                cause: 'starvation',
-            },
-            {
-                component: 'thirst',
-                marker: 'dehydrated',
-                event: EVENTS.DWARF_DEHYDRATED,
-                healthDecay: 0.25,
-                moraleDecay: 0.2,
-                cause: 'dehydration',
-            },
-        ])
-    );
-    world.registerSystem(new MoraleSystem(bus));
-    world.registerSystem(new IntoxicationSystem());
-    if (goblinSpawner) {
-        world.registerSystem(new GoblinSpawnSystem(terrain, goblinArchetypes(), random));
-    }
-    if (migrants) {
-        world.registerSystem(new MigrantSystem(terrain, data.creatures.dwarf));
-    }
-    if (randomEvents) {
-        world.registerSystem(
-            new RandomEventSystem(terrain, randomEvents.table, randomEvents.definitions, random)
-        );
-    }
-    if (objectives) {
-        world.registerSystem(new StewardSystem(jobBoard, data.recipes, data.items, objectives));
-    }
-    const threatField = new ThreatField(terrain);
-    world.registerSystem(threatField);
-    world.registerSystem(new ArbiterSystem(jobBoard, infirmary, threatField));
-    world.registerSystem(new JobAssignmentSystem(jobBoard));
-    world.registerSystem(new EatingSystem(terrain));
-    world.registerSystem(new DrinkSystem(terrain));
-    world.registerSystem(new SleepSystem(terrain, bedrooms));
-    world.registerSystem(new SocializeSystem(terrain));
-    world.registerSystem(new RescueSystem(terrain, infirmary));
-    world.registerSystem(new HealSystem(terrain, infirmary));
-    world.registerSystem(new FleeSystem(terrain, threatField));
-    world.registerSystem(new FightSystem(terrain));
-    world.registerSystem(new BrawlSystem(terrain));
-    world.registerSystem(new TantrumSystem(terrain));
-    world.registerSystem(new DigSystem(jobBoard, terrain, data.items.stone, data.items.ore));
-    world.registerSystem(new ChopSystem(jobBoard, terrain, data.items.log));
-    world.registerSystem(new HaulSystem(jobBoard, terrain, stockpiles));
-    world.registerSystem(new PerishSystem(stockpiles));
-    world.registerSystem(new GraveSystem(jobBoard, terrain, graves));
-    world.registerSystem(new EquipSystem(jobBoard, terrain));
-    world.registerSystem(new BuildSystem(jobBoard, terrain));
-    world.registerSystem(new CraftSystem(jobBoard, terrain, data.recipes, data.items));
-    world.registerSystem(new DemolishSystem(jobBoard, terrain));
-    world.registerSystem(new FarmSystem(jobBoard, terrain, farms, data.plants.mushroom, data.items.mushroom));
-    world.registerSystem(new FishSystem(jobBoard, terrain, fishingSpots, data.items.fish));
-    world.registerSystem(new HostileSystem(terrain));
-    world.registerSystem(new CombatSystem(jobBoard, data.items.corpse));
-    world.registerSystem(new InjurySystem(jobBoard, data.items.corpse));
-    world.registerSystem(new MovementSystem(terrain));
-    world.registerSystem(new JobAlertSystem(jobBoard));
-    world.registerSystem(new ChronicleSystem(bus));
+    registerSystems(world, {
+        terrain,
+        jobBoard,
+        eventBus: bus,
+        zones: { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms },
+        data,
+        random,
+        goblinSpawner: goblinSpawner ? { archetypes: goblinArchetypes() } : null,
+        migrants,
+        randomEvents,
+        objectives,
+        priorities,
+    });
 
     return {
         world,

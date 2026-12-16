@@ -1,0 +1,156 @@
+import { EVENTS } from '../events/events.js';
+import { SeasonSystem } from './seasonSystem.js';
+import { FreezeSystem } from './freezeSystem.js';
+import { NeedsSystem } from './needsSystem.js';
+import { AttritionSystem } from './attritionSystem.js';
+import { MoraleSystem } from './moraleSystem.js';
+import { IntoxicationSystem } from './intoxicationSystem.js';
+import { GoblinSpawnSystem } from './goblinSpawnSystem.js';
+import { MigrantSystem } from './migrantSystem.js';
+import { RandomEventSystem } from './randomEventSystem.js';
+import { StewardSystem } from './stewardSystem.js';
+import { ThreatField } from './threatField.js';
+import { ArbiterSystem } from './arbiterSystem.js';
+import { JobAssignmentSystem } from './jobAssignmentSystem.js';
+import { EatingSystem } from './eatingSystem.js';
+import { DrinkSystem } from './drinkSystem.js';
+import { SleepSystem } from './sleepSystem.js';
+import { SocializeSystem } from './socializeSystem.js';
+import { RescueSystem } from './rescueSystem.js';
+import { HealSystem } from './healSystem.js';
+import { FleeSystem } from './fleeSystem.js';
+import { FightSystem } from './fightSystem.js';
+import { BrawlSystem } from './brawlSystem.js';
+import { TantrumSystem } from './tantrumSystem.js';
+import { DigSystem } from './digSystem.js';
+import { ChopSystem } from './chopSystem.js';
+import { HaulSystem } from './haulSystem.js';
+import { PerishSystem } from './perishSystem.js';
+import { GraveSystem } from './graveSystem.js';
+import { EquipSystem } from './equipSystem.js';
+import { BuildSystem } from './buildSystem.js';
+import { CraftSystem } from './craftSystem.js';
+import { DemolishSystem } from './demolishSystem.js';
+import { FarmSystem } from './farmSystem.js';
+import { FishSystem } from './fishSystem.js';
+import { HostileSystem } from './hostileSystem.js';
+import { CombatSystem } from './combatSystem.js';
+import { InjurySystem } from './injurySystem.js';
+import { MovementSystem } from './movementSystem.js';
+import { JobAlertSystem } from './jobAlertSystem.js';
+import { ChronicleSystem } from './chronicleSystem.js';
+
+const NEEDS = [
+    { component: 'hunger', event: EVENTS.DWARF_HUNGRY },
+    { component: 'thirst', event: EVENTS.DWARF_THIRSTY },
+    { component: 'fatigue', event: EVENTS.DWARF_TIRED },
+    { component: 'social', event: EVENTS.DWARF_LONELY },
+];
+
+const ATTRITION = [
+    {
+        component: 'hunger',
+        marker: 'starving',
+        event: EVENTS.DWARF_STARVING,
+        healthDecay: 0.15,
+        moraleDecay: 0.2,
+        cause: 'starvation',
+    },
+    {
+        component: 'thirst',
+        marker: 'dehydrated',
+        event: EVENTS.DWARF_DEHYDRATED,
+        healthDecay: 0.25,
+        moraleDecay: 0.2,
+        cause: 'dehydration',
+    },
+];
+
+// Seule déclaration de l'ordre du tick : partagée par le jeu (`main.js`) et le harnais
+// de tests (`tests/helpers.js`), pour qu'aucun système ne soit oublié d'un côté.
+// Les systèmes de « monde » optionnels (vagues, migrants, événements, intendance) ne
+// sont enregistrés que si leur réglage est fourni : les scénarios de test les activent
+// à la demande, le jeu les active tous.
+export function registerSystems(world, {
+    terrain,
+    jobBoard,
+    eventBus,
+    zones,
+    data,
+    random = Math.random,
+    goblinSpawner = null,
+    migrants = false,
+    randomEvents = null,
+    objectives = null,
+    priorities = null,
+}) {
+    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms } = zones;
+    const { items, plants, recipes, creatures } = data;
+    const systems = {};
+    const add = (system) => {
+        world.registerSystem(system);
+        return system;
+    };
+
+    add(new SeasonSystem());
+    add(new FreezeSystem(terrain, random));
+    add(new NeedsSystem(NEEDS));
+    add(new AttritionSystem(jobBoard, items.corpse, ATTRITION));
+    add(new MoraleSystem(eventBus));
+    add(new IntoxicationSystem());
+    if (goblinSpawner) {
+        systems.goblinSpawn = add(
+            new GoblinSpawnSystem(terrain, goblinSpawner.archetypes, random, goblinSpawner.waveParams)
+        );
+    }
+    if (migrants) {
+        add(new MigrantSystem(terrain, creatures.dwarf, random));
+    }
+    if (randomEvents) {
+        add(new RandomEventSystem(terrain, randomEvents.table, randomEvents.definitions, random));
+    }
+    if (objectives) {
+        add(new StewardSystem(jobBoard, recipes, items, objectives));
+    }
+    const threatField = add(new ThreatField(terrain));
+    add(new ArbiterSystem(jobBoard, infirmary, threatField));
+    add(new JobAssignmentSystem(jobBoard, priorities));
+    add(new EatingSystem(terrain));
+    add(new DrinkSystem(terrain));
+    add(new SleepSystem(terrain, bedrooms));
+    add(new SocializeSystem(terrain));
+    add(new RescueSystem(terrain, infirmary));
+    add(new HealSystem(terrain, infirmary));
+    add(new FleeSystem(terrain, threatField));
+    add(new FightSystem(terrain));
+    add(new BrawlSystem(terrain));
+    add(new TantrumSystem(terrain, random));
+    add(new DigSystem(jobBoard, terrain, items.stone, items.ore));
+    add(new ChopSystem(jobBoard, terrain, items.log));
+    add(new HaulSystem(jobBoard, terrain, stockpiles));
+    add(new PerishSystem(stockpiles));
+    add(new GraveSystem(jobBoard, terrain, graves));
+    add(new EquipSystem(jobBoard, terrain));
+    add(new BuildSystem(jobBoard, terrain));
+    add(new CraftSystem(jobBoard, terrain, recipes, items));
+    add(new DemolishSystem(jobBoard, terrain));
+    add(new FarmSystem(jobBoard, terrain, farms, plants.mushroom, items.mushroom));
+    add(new FishSystem(jobBoard, terrain, fishingSpots, items.fish));
+    add(new HostileSystem(terrain));
+    add(new CombatSystem(jobBoard, items.corpse));
+    add(new InjurySystem(jobBoard, items.corpse));
+    add(new MovementSystem(terrain, random));
+    add(new JobAlertSystem(jobBoard));
+    add(new ChronicleSystem(eventBus));
+    return systems;
+}
+
+// archétypes de vague gobeline, tirés de creatures.json
+export function goblinArchetypes(creatures) {
+    return {
+        grunt: creatures.goblin,
+        brute: creatures.brute,
+        archer: creatures.archer,
+        chief: creatures.chief,
+    };
+}

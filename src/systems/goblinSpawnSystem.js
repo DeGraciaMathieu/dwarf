@@ -53,7 +53,7 @@ export class GoblinSpawnSystem {
         if (invasion.wave >= 1 && this.random() < CALM_CHANCE) {
             return;
         }
-        const anchor = randomEdgeTile(this.terrain, { hostile: true });
+        const anchor = randomEdgeTile(this.terrain, { hostile: true }, this.random);
         if (!anchor) {
             return;
         }

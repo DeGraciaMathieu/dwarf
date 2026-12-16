@@ -48,7 +48,7 @@ File partagée (`src/core/jobBoard.js`) + assignation générique (`src/systems/
 1. Créer `src/systems/<type>System.js` : classe avec `update(world, eventBus)` qui itère `world.query('currentJob', 'position')` et filtre `currentJob.job.type === '<type>'`. S'inspirer de `digSystem.js` (simple) ou `buildSystem.js` (avec matériau).
 2. Gérer les trois issues : `unreachable` → `markUnreachable` + `removeComponent(entityId, 'currentJob')` ; progression via `workEffort` ; complétion → `complete` + événement.
 3. Déclarer l'événement de complétion dans `src/events/events.js` et son message dans `src/ui/eventLog.js`.
-4. Enregistrer le système dans `src/main.js` (zone des jobs : entre `Dig` et `Farm`).
+4. Enregistrer le système dans `src/systems/registerSystems.js` (zone des jobs : entre `Dig` et `Farm`).
 5. Le poster : mode dans `src/ui/designation.js` + bouton `data-tool` dans `index.html` (avec `ghost` sur le job si un fantôme doit s'afficher — `renderer.js` le dessine automatiquement), OU auto-post par un système (modèle : `postHaulJobs`, borné et dédupliqué via `hasJobAt`).
 6. Libellé du job dans `JOB_LABELS` de `src/ui/inspectionPanel.js`.
 7. Tests macro dans `tests/jobs.test.js` : cas nominal, cas inaccessible, cas interrompu (voir skill `testing`).

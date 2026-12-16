@@ -25,7 +25,7 @@ user_invocable: true
 
 ## 4. Synchroniser
 
-- Si le périmètre d'un skill change (nouveau job, nouvelle activité, nouveau composant fonctionnel, nouveau système dans le tick) : mettre à jour le skill concerné, `CLAUDE.md` si une convention naît, et **l'ordre des systèmes dans `tests/helpers.js`**.
+- Si le périmètre d'un skill change (nouveau job, nouvelle activité, nouveau composant fonctionnel, nouveau système dans le tick) : mettre à jour le skill concerné, `CLAUDE.md` si une convention naît, et enregistrer le système **dans `src/systems/registerSystems.js`** (seule déclaration de l'ordre, partagée par le jeu et les tests).
 
 ## 5. Résumer
 

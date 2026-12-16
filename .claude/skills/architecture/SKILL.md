@@ -6,7 +6,7 @@ auto_invoke: true
 
 # Architecture de Dwarf
 
-ECS + bus d'événements + services partagés. Un tick = tous les systèmes dans l'ordre déclaré dans `src/main.js`, puis livraison des événements (`eventBus.flush()`).
+ECS + bus d'événements + services partagés. Un tick = tous les systèmes dans l'ordre déclaré dans `src/systems/registerSystems.js`, puis livraison des événements (`eventBus.flush()`).
 
 ## Carte des modules
 
@@ -16,6 +16,7 @@ ECS + bus d'événements + services partagés. Un tick = tous les systèmes dans
 | `src/core/eventBus.js` | Bus : `emit()` met en file, `flush()` livre en fin de tick | aucun |
 | `src/core/loop.js` | Boucle à pas fixe (5 t/s), retourne `{speed}` pour pause/vitesse | `performance`, `requestAnimationFrame` |
 | `src/core/terrain.js` | Grille 2D hors ECS (`get/set/isWalkable`), génération (montagne, rivière à gués, lacs, bosquets, veines de minerai, **grottes scellées + couloirs sinueux** creusés dans la montagne *après* la validation de jouabilité, avec marge de roche pour ne pas fragmenter la surface — à découvrir au pic), `largestWalkableRegion` | `tiles.json` |
+| `src/core/random.js` | `createRandom(seed)` — RNG à graine (mulberry32, graine texte hachée FNV-1a), `randomSeedText()` pour une graine tirée au hasard | aucun |
 | `src/core/pathfinding.js` | `findPath(terrain, from, to)` — A* 8-directionnel, Chebyshev | terrain |
 | `src/core/jobBoard.js` | File de jobs : `post/claim/release/cancel/markUnreachable/resetUnreachable/complete/hasJobAt/hasAvailableJobs` | aucun |
 | `src/core/zones.js` | `Zone` : ensembles de cases peintes avec étiquette optionnelle `kind` (stockages typés, champs, tombes, infirmerie, chambres) | aucun |
@@ -24,10 +25,11 @@ ECS + bus d'événements + services partagés. Un tick = tous les systèmes dans
 | `src/events/events.js` | Constantes des types d'événements | aucun |
 | `src/data/*.json` | Contenu : créatures, objets, tuiles, plantes, recettes | — |
 | `src/ui/*` | Rendu, journal, inspection, désignation, barre d'outils, objectifs de stock (`objectivesPanel.js` — lit `objective.status`, écrit `objective.target`) | world (lecture), jobBoard/zones/objectifs (intentions joueur) |
-| `src/save.js` | Sauvegarde/chargement : instantané JSON de l'état durable (composants, terrain, zones, jobs) ; purge les composants volatils sauf les hystérésis (`sleeping`, `tantruming`), repose les objets portés au sol, déclaime les jobs | world, terrain, jobBoard, zones |
-| `src/main.js` | Assemblage : fetch des data, ordre des systèmes, spawn initial, UI, boucle, boutons 💾/📂 (localStorage `dwarf.save`) | tout |
+| `src/save.js` | Sauvegarde/chargement : instantané JSON **versionné** (`SAVE_VERSION`, migrations `vN → vN+1` dans `MIGRATIONS`, format plus récent refusé) de l'état durable (composants, terrain, zones, jobs, **réglages du joueur** `settings {priorities, objectives}`, méta `{seed, tick}`) ; purge les composants volatils sauf les hystérésis (`sleeping`, `tantruming`), repose les objets portés au sol, déclaime les jobs. Restaure les réglages **en place** (les systèmes en gardent la référence) | world, terrain, jobBoard, zones |
+| `src/systems/registerSystems.js` | **Seule déclaration de l'ordre du tick** : `registerSystems(world, {terrain, jobBoard, eventBus, zones, data, random, goblinSpawner, migrants, randomEvents, objectives, priorities})` ; les systèmes de « monde » optionnels ne sont enregistrés que si leur réglage est fourni. Retourne `{goblinSpawn}` pour le HUD | tous les systèmes |
+| `src/main.js` | Assemblage : fetch des data, graine (`createRandom`), `registerSystems`, spawn initial, UI, boucle, boutons Sauver/Charger (localStorage `dwarf.save`) | tout |
 
-## Ordre du tick (déclaré dans `src/main.js` — ne pas réordonner sans raison)
+## Ordre du tick (déclaré dans `src/systems/registerSystems.js` — ne pas réordonner sans raison)
 
 `Season → Freeze → Needs → Attrition → Morale → Intoxication → GoblinSpawn → Migrant → RandomEvent → Steward → Arbiter → JobAssignment → Eating → Drink → Sleep → Socialize → Rescue → Heal → Flee → Fight → Brawl → Tantrum → Dig → Chop → Haul → Perish → Grave → Equip → Build → Craft → Demolish → Farm → Fish → Hostile → Combat → Injury → Movement → JobAlert → Chronicle`
 
@@ -46,7 +48,7 @@ Logique : la saison avance, les besoins montent, le moral encaisse, l'intendance
 | Type de changement | Où |
 |---|---|
 | Nouveau service générique (sans règle de jeu) | `src/core/` |
-| Nouvelle mécanique / règle de jeu | nouveau système dans `src/systems/` + enregistrement dans `main.js` |
+| Nouvelle mécanique / règle de jeu | nouveau système dans `src/systems/` + enregistrement dans `registerSystems.js` |
 | Nouveau type de job | voir skill `jobs` |
 | Nouvelle activité (comportement de nain) | voir skill `comportements` |
 | Nouveau contenu (créature, objet, recette…) | `src/data/*.json`, voir skill `contenu` |
@@ -55,6 +57,9 @@ Logique : la saison avance, les besoins montent, le moral encaisse, l'intendance
 | Helper partagé entre systèmes | module dans `src/systems/` (ex. `jobMovement.js`, `workEffort.js`, `materials.js`) |
 
 ## Patterns transverses à respecter
+
+- **Hasard** : tout tirage passe par un `random` injecté (dernier argument, défaut `Math.random`) — systèmes (`this.random`), `generateTerrain(w, h, tiles, random)`, `randomEdgeTile(terrain, movement, random)`, `assignAptitude/assignPersonality(world, id, random)`, `populateColony(..., random)`. `main.js` injecte `createRandom(seed)` : une partie entière se rejoue à l'identique (voir `tests/seed.test.js`). L'état du RNG n'est pas sauvegardé : après un chargement, la suite des tirages diverge.
+- **État durable** : un calendrier ou compteur de système vit dans une entité-composant singleton (`season`, `invasion`, `randomEvents`, `immigration`, `chronicle`) via un `stateOf(world)` paresseux — jamais dans un champ du système.
 
 - **Déplacement de job** : toujours via `approach(world, terrain, entityId, currentJob, destination, 'onto'|'adjacent')` de `src/systems/jobMovement.js` — jamais de pathfinding ad hoc dans un système de job.
 - **Marqueur + événement de transition** : pour signaler l'entrée/sortie d'un état (fuite, rage, sommeil), poser/retirer un composant-marqueur (`fleeing`, `tantruming`, `sleeping`) et n'émettre l'événement qu'à la transition.

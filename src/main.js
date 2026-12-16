@@ -6,48 +6,11 @@ import { JobBoard } from './core/jobBoard.js';
 import { Zone } from './core/zones.js';
 import { serializeGame, restoreGame } from './save.js';
 import { EVENTS } from './events/events.js';
-import { MovementSystem } from './systems/movementSystem.js';
-import { SeasonSystem } from './systems/seasonSystem.js';
-import { FreezeSystem } from './systems/freezeSystem.js';
-import { NeedsSystem } from './systems/needsSystem.js';
-import { AttritionSystem } from './systems/attritionSystem.js';
-import { DrinkSystem } from './systems/drinkSystem.js';
-import { MoraleSystem } from './systems/moraleSystem.js';
-import { TantrumSystem } from './systems/tantrumSystem.js';
-import { ArbiterSystem } from './systems/arbiterSystem.js';
-import { ThreatField } from './systems/threatField.js';
+import { registerSystems, goblinArchetypes } from './systems/registerSystems.js';
 import { defaultPriorities } from './systems/workPriorities.js';
-import { SleepSystem } from './systems/sleepSystem.js';
-import { SocializeSystem } from './systems/socializeSystem.js';
-import { RescueSystem } from './systems/rescueSystem.js';
-import { HealSystem } from './systems/healSystem.js';
-import { InjurySystem } from './systems/injurySystem.js';
-import { EatingSystem } from './systems/eatingSystem.js';
-import { JobAssignmentSystem } from './systems/jobAssignmentSystem.js';
-import { FleeSystem } from './systems/fleeSystem.js';
-import { FightSystem } from './systems/fightSystem.js';
-import { BrawlSystem } from './systems/brawlSystem.js';
-import { IntoxicationSystem } from './systems/intoxicationSystem.js';
-import { DigSystem } from './systems/digSystem.js';
-import { ChopSystem } from './systems/chopSystem.js';
-import { HaulSystem } from './systems/haulSystem.js';
-import { PerishSystem } from './systems/perishSystem.js';
-import { GraveSystem } from './systems/graveSystem.js';
-import { EquipSystem } from './systems/equipSystem.js';
-import { BuildSystem } from './systems/buildSystem.js';
-import { CraftSystem } from './systems/craftSystem.js';
-import { DemolishSystem } from './systems/demolishSystem.js';
+import { defaultObjectives } from './systems/stewardSystem.js';
 import { populateColony } from './systems/embarkSetup.js';
-import { StewardSystem } from './systems/stewardSystem.js';
-import { FarmSystem } from './systems/farmSystem.js';
-import { FishSystem } from './systems/fishSystem.js';
-import { GoblinSpawnSystem } from './systems/goblinSpawnSystem.js';
-import { MigrantSystem } from './systems/migrantSystem.js';
-import { RandomEventSystem } from './systems/randomEventSystem.js';
-import { HostileSystem } from './systems/hostileSystem.js';
-import { CombatSystem } from './systems/combatSystem.js';
-import { JobAlertSystem } from './systems/jobAlertSystem.js';
-import { ChronicleSystem } from './systems/chronicleSystem.js';
+import { createRandom, randomSeedText } from './core/random.js';
 import { Renderer } from './ui/renderer.js';
 import { EventLog } from './ui/eventLog.js';
 import { DesignationControl } from './ui/designation.js';
@@ -94,112 +57,48 @@ async function main() {
     const embarkScreen = new EmbarkScreen(document.getElementById('embark'), embark);
     const embarkConfig = await embarkScreen.choose();
 
+    const seed = embarkConfig.seed || randomSeedText();
+    const random = createRandom(seed);
     const world = new World();
     const eventBus = new EventBus();
-    const terrain = generateTerrain(GRID.width, GRID.height, tiles);
+    const terrain = generateTerrain(GRID.width, GRID.height, tiles, random);
     const spawnRegion = largestWalkableRegion(terrain);
     const jobBoard = new JobBoard();
-    const stockpiles = new Zone();
-    const farms = new Zone();
-    const fishingSpots = new Zone();
-    const graves = new Zone();
-    const infirmary = new Zone();
-    const bedrooms = new Zone();
+    const zones = {
+        stockpiles: new Zone(),
+        farms: new Zone(),
+        fishingSpots: new Zone(),
+        graves: new Zone(),
+        infirmary: new Zone(),
+        bedrooms: new Zone(),
+    };
+    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms } = zones;
+    // réglages du joueur (intentions) : lus par les systèmes, écrits par l'UI, sauvegardés
+    const settings = {
+        priorities: defaultPriorities(),
+        objectives: defaultObjectives(),
+    };
+    const { priorities, objectives } = settings;
 
-    world.registerSystem(new SeasonSystem());
-    world.registerSystem(new FreezeSystem(terrain));
-    world.registerSystem(
-        new NeedsSystem([
-            { component: 'hunger', event: EVENTS.DWARF_HUNGRY },
-            { component: 'thirst', event: EVENTS.DWARF_THIRSTY },
-            { component: 'fatigue', event: EVENTS.DWARF_TIRED },
-            { component: 'social', event: EVENTS.DWARF_LONELY },
-        ])
-    );
-    world.registerSystem(
-        new AttritionSystem(jobBoard, items.corpse, [
-            {
-                component: 'hunger',
-                marker: 'starving',
-                event: EVENTS.DWARF_STARVING,
-                healthDecay: 0.15,
-                moraleDecay: 0.2,
-                cause: 'starvation',
-            },
-            {
-                component: 'thirst',
-                marker: 'dehydrated',
-                event: EVENTS.DWARF_DEHYDRATED,
-                healthDecay: 0.25,
-                moraleDecay: 0.2,
-                cause: 'dehydration',
-            },
-        ])
-    );
-    world.registerSystem(new MoraleSystem(eventBus));
-    world.registerSystem(new IntoxicationSystem());
-    const goblinSpawn = new GoblinSpawnSystem(
+    const { goblinSpawn } = registerSystems(world, {
         terrain,
-        {
-            grunt: creatures.goblin,
-            brute: creatures.brute,
-            archer: creatures.archer,
-            chief: creatures.chief,
+        jobBoard,
+        eventBus,
+        zones,
+        data: { creatures, items, plants, recipes },
+        random,
+        goblinSpawner: {
+            archetypes: goblinArchetypes(creatures),
+            waveParams: embarkConfig.difficulty.waveParams,
         },
-        Math.random,
-        embarkConfig.difficulty.waveParams
-    );
-    world.registerSystem(goblinSpawn);
-    world.registerSystem(new MigrantSystem(terrain, creatures.dwarf));
-    world.registerSystem(
-        new RandomEventSystem(terrain, events, { creatures, plant: plants.mushroom })
-    );
-    const objectives = [
-        { recipe: 'beer', target: 0 },
-        { recipe: 'meal', target: 0 },
-        { recipe: 'sword', target: 0 },
-        { recipe: 'axe', target: 0 },
-        { recipe: 'spear', target: 0 },
-        { recipe: 'mail', target: 0 },
-        { recipe: 'plate', target: 0 },
-        { recipe: 'shield', target: 0 },
-    ];
-    world.registerSystem(new StewardSystem(jobBoard, recipes, items, objectives));
-    const threatField = new ThreatField(terrain);
-    world.registerSystem(threatField);
-    world.registerSystem(new ArbiterSystem(jobBoard, infirmary, threatField));
-    const priorities = defaultPriorities();
-    world.registerSystem(new JobAssignmentSystem(jobBoard, priorities));
-    world.registerSystem(new EatingSystem(terrain));
-    world.registerSystem(new DrinkSystem(terrain));
-    world.registerSystem(new SleepSystem(terrain, bedrooms));
-    world.registerSystem(new SocializeSystem(terrain));
-    world.registerSystem(new RescueSystem(terrain, infirmary));
-    world.registerSystem(new HealSystem(terrain, infirmary));
-    world.registerSystem(new FleeSystem(terrain, threatField));
-    world.registerSystem(new FightSystem(terrain));
-    world.registerSystem(new BrawlSystem(terrain));
-    world.registerSystem(new TantrumSystem(terrain));
-    world.registerSystem(new DigSystem(jobBoard, terrain, items.stone, items.ore));
-    world.registerSystem(new ChopSystem(jobBoard, terrain, items.log));
-    world.registerSystem(new HaulSystem(jobBoard, terrain, stockpiles));
-    world.registerSystem(new PerishSystem(stockpiles));
-    world.registerSystem(new GraveSystem(jobBoard, terrain, graves));
-    world.registerSystem(new EquipSystem(jobBoard, terrain));
-    world.registerSystem(new BuildSystem(jobBoard, terrain));
-    world.registerSystem(new CraftSystem(jobBoard, terrain, recipes, items));
-    world.registerSystem(new DemolishSystem(jobBoard, terrain));
-    world.registerSystem(new FarmSystem(jobBoard, terrain, farms, plants.mushroom, items.mushroom));
-    world.registerSystem(new FishSystem(jobBoard, terrain, fishingSpots, items.fish));
-    world.registerSystem(new HostileSystem(terrain));
-    world.registerSystem(new CombatSystem(jobBoard, items.corpse));
-    world.registerSystem(new InjurySystem(jobBoard, items.corpse));
-    world.registerSystem(new MovementSystem(terrain));
-    world.registerSystem(new JobAlertSystem(jobBoard));
-    world.registerSystem(new ChronicleSystem(eventBus));
+        migrants: true,
+        randomEvents: { table: events, definitions: { creatures, plant: plants.mushroom } },
+        objectives,
+        priorities,
+    });
 
-    const randomTile = () => spawnRegion[Math.floor(Math.random() * spawnRegion.length)];
-    populateColony(world, { dwarf: creatures.dwarf, items }, embarkConfig, randomTile);
+    const randomTile = () => spawnRegion[Math.floor(random() * spawnRegion.length)];
+    populateColony(world, { dwarf: creatures.dwarf, items }, embarkConfig, randomTile, random);
 
     const canvas = document.getElementById('game');
     const renderer = new Renderer(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, TILE_SIZE);
@@ -211,9 +110,9 @@ async function main() {
     );
     const inspection = new InspectionPanel(document.getElementById('inspection'), world, bedrooms);
     const objectivesPanel = new ObjectivesPanel(document.getElementById('objectives'), objectives, recipes);
-    new PrioritiesPanel(document.getElementById('priorities'), priorities);
+    const prioritiesPanel = new PrioritiesPanel(document.getElementById('priorities'), priorities);
     const legendPanel = new LegendPanel(document.getElementById('legend'), world);
-    const hud = new Hud(document.getElementById('hud'), world, jobBoard, goblinSpawn);
+    const hud = new Hud(document.getElementById('hud'), world, jobBoard, goblinSpawn, seed);
     new DesignationControl({
         canvas,
         toolbar: document.getElementById('toolbar'),
@@ -246,9 +145,9 @@ async function main() {
         },
     });
 
-    const game = { world, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms };
+    const game = { world, terrain, jobBoard, ...zones, settings };
     document.getElementById('save-game').addEventListener('click', () => {
-        localStorage.setItem('dwarf.save', JSON.stringify(serializeGame(game)));
+        localStorage.setItem('dwarf.save', JSON.stringify(serializeGame(game, { seed: hud.seed, tick })));
         eventLog.append('Partie sauvegardée.');
     });
     document.getElementById('load-game').addEventListener('click', () => {
@@ -257,7 +156,15 @@ async function main() {
             eventLog.append('Aucune sauvegarde.');
             return;
         }
-        restoreGame(game, JSON.parse(raw));
+        try {
+            const meta = restoreGame(game, JSON.parse(raw));
+            tick = meta.tick ?? tick;
+            hud.seed = meta.seed ?? null;
+        } catch (error) {
+            eventLog.append(`Sauvegarde illisible : ${error.message}`);
+            return;
+        }
+        prioritiesPanel.refresh();
         eventLog.append('Partie chargée.');
     });
 

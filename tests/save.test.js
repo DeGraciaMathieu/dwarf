@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { serializeGame, restoreGame } from '../src/save.js';
+import { serializeGame, restoreGame, SAVE_VERSION } from '../src/save.js';
+import { defaultPriorities } from '../src/systems/workPriorities.js';
+import { defaultObjectives } from '../src/systems/stewardSystem.js';
 import {
     EVENTS,
     openTerrain,
@@ -9,6 +11,7 @@ import {
     addGoblin,
     addLog,
     addBread,
+    addBed,
     entitiesAt,
 } from './helpers.js';
 
@@ -112,4 +115,90 @@ test('sauvegarde : la colonie reprend sa vie après restauration', () => {
     colony.run(400);
     assert.equal(colony.world.query('worker').length, 2);
     assert.ok(meals.length > 0, 'la boucle de nourriture doit reprendre');
+});
+
+function colonyWithSettings(terrain = openTerrain(20, 5), options = {}) {
+    const settings = { priorities: defaultPriorities(), objectives: defaultObjectives() };
+    const colony = setupColony(terrain, { ...options, priorities: settings.priorities, objectives: settings.objectives });
+    return { ...colony, settings };
+}
+
+test('sauvegarde : les priorités de travail et les objectifs de production survivent au chargement', () => {
+    const colony = colonyWithSettings();
+    colony.settings.priorities.food = 2;
+    colony.settings.priorities.resource = -1;
+    colony.settings.objectives.find((objective) => objective.recipe === 'beer').target = 5;
+    const snapshot = roundTrip(colony);
+
+    colony.settings.priorities.food = 0;
+    colony.settings.priorities.resource = 0;
+    colony.settings.objectives.forEach((objective) => { objective.target = 0; });
+    restoreGame(colony, snapshot);
+
+    assert.equal(colony.settings.priorities.food, 2);
+    assert.equal(colony.settings.priorities.resource, -1);
+    assert.equal(colony.settings.objectives.find((objective) => objective.recipe === 'beer').target, 5);
+});
+
+test('sauvegarde : l intendance reprend l objectif restauré (les systèmes gardent la même référence)', () => {
+    const colony = colonyWithSettings();
+    addDwarf(colony.world, 2, 2);
+    const snapshot = roundTrip(colony);
+    snapshot.settings.objectives.find((objective) => objective.recipe === 'beer').target = 3;
+    restoreGame(colony, snapshot);
+    colony.run(1);
+    const beerJobs = colony.jobBoard.jobs.filter((job) => job.recipe === 'beer');
+    const beer = colony.settings.objectives.find((objective) => objective.recipe === 'beer');
+    assert.ok(beer.status, 'l objectif restauré est réconcilié par le steward');
+    assert.ok(beerJobs.length > 0 || beer.status.blocker, 'brassage posté ou blocage expliqué');
+});
+
+test('sauvegarde : graine et durée de partie sont rendues au chargement', () => {
+    const colony = colonyWithSettings();
+    const snapshot = JSON.parse(JSON.stringify(serializeGame(colony, { seed: 'urist', tick: 1234 })));
+    const meta = restoreGame(colony, snapshot);
+    assert.deepEqual(meta, { seed: 'urist', tick: 1234 });
+});
+
+test('sauvegarde : le calendrier d immigration n est pas remis à zéro par un chargement', () => {
+    const colony = setupColony(openTerrain(30, 10), { migrants: true });
+    for (let i = 0; i < 3; i++) {
+        addDwarf(colony.world, 5 + i, 5, { name: `Fondateur${i}` });
+        addBed(colony.world, 20 + i, 5);
+    }
+    for (let i = 0; i < 10; i++) {
+        addBread(colony.world, 10 + (i % 5), 4 + Math.floor(i / 5));
+    }
+    colony.run(850);
+    const snapshot = roundTrip(colony);
+
+    const reloaded = setupColony(openTerrain(30, 10), { migrants: true });
+    restoreGame(reloaded, snapshot);
+    const arrivals = reloaded.collect(EVENTS.MIGRANT_ARRIVED);
+    reloaded.run(60);
+    assert.ok(arrivals.length > 0, 'les migrants arrivent à l échéance prévue avant la sauvegarde');
+});
+
+test('sauvegarde : une sauvegarde v1 (sans réglages) se charge sans perdre les réglages courants', () => {
+    const colony = colonyWithSettings();
+    const dwarf = addDwarf(colony.world, 3, 2, { name: 'Urist' });
+    const snapshot = roundTrip(colony);
+    delete snapshot.settings;
+    delete snapshot.meta;
+    snapshot.version = 1;
+    colony.settings.priorities.food = 1;
+
+    const meta = restoreGame(colony, snapshot);
+    assert.equal(colony.world.getComponent(dwarf, 'identity').name, 'Urist');
+    assert.equal(colony.settings.priorities.food, 1);
+    assert.deepEqual(meta, {});
+});
+
+test('sauvegarde : un format plus récent que le jeu est refusé sans corrompre la partie', () => {
+    const colony = colonyWithSettings();
+    const dwarf = addDwarf(colony.world, 3, 2, { name: 'Urist' });
+    const snapshot = roundTrip(colony);
+    snapshot.version = SAVE_VERSION + 1;
+    assert.throws(() => restoreGame(colony, snapshot), /plus récent/);
+    assert.equal(colony.world.getComponent(dwarf, 'identity').name, 'Urist');
 });

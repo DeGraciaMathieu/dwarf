@@ -4,8 +4,9 @@ const VENT_RATE = 0.3;
 const SMASH_CHANCE = 0.2;
 
 export class TantrumSystem {
-    constructor(terrain) {
+    constructor(terrain, random = Math.random) {
         this.terrain = terrain;
+        this.random = random;
     }
 
     update(world, eventBus) {
@@ -31,13 +32,13 @@ export class TantrumSystem {
 
     rampage(world, eventBus, entityId) {
         const position = world.getComponent(entityId, 'position');
-        const dx = Math.floor(Math.random() * 3) - 1;
-        const dy = Math.floor(Math.random() * 3) - 1;
+        const dx = Math.floor(this.random() * 3) - 1;
+        const dy = Math.floor(this.random() * 3) - 1;
         if (this.terrain.isWalkable(position.x + dx, position.y + dy)) {
             position.x += dx;
             position.y += dy;
         }
-        if (Math.random() >= SMASH_CHANCE) {
+        if (this.random() >= SMASH_CHANCE) {
             return;
         }
         const victim = world.query('item', 'position').find((itemId) => {

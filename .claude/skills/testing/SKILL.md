@@ -8,13 +8,13 @@ auto_invoke: true
 
 - **Commande** : `npm test` (alias de `node --test tests/`). Rapide (~2 s), lancé aussi par le hook Stop du projet.
 - **Philosophie : tests macro de comportement.** On monte une colonie sur un terrain contrôlé, on la fait tourner N ticks, on vérifie les *faits observables* : terrain muté, événements émis, entités vivantes, séquences (`['récolte', 'repas']`). On ne teste **pas** les détails d'implémentation (pas de test de getter, pas d'assertion sur la forme interne d'un composant).
-- Le hasard (`Math.random` dans l'errance, la génération) est toléré : scénarios contraints (terrains étroits, taux à 0) et bornes tolérantes (`> fast * 1.6`, moyenne sur 5 cartes) plutôt que valeurs exactes.
+- Le hasard (errance, génération) est toléré : scénarios contraints (terrains étroits, taux à 0) et bornes tolérantes (`> fast * 1.6`, moyenne sur 5 cartes) plutôt que valeurs exactes. Pour un scénario exact, injecter `random` (`setupColony(terrain, { random: createRandom('graine') })`) : tout le tick devient reproductible.
 
 ## Harnais partagé — `tests/helpers.js`
 
 | Helper | Rôle |
 |---|---|
-| `setupColony(terrain, {goblinSpawner, migrants, randomEvents, objectives, random})` | monde complet avec tous les systèmes dans l'ordre de `main.js` ; retourne `{world, bus, jobBoard, stockpiles, farms, terrain, run(ticks), collect(event)}`. Options opt-in : `randomEvents: {table, definitions}` enregistre `RandomEventSystem` (voir `eventDefinitions()`) |
+| `setupColony(terrain, {goblinSpawner, migrants, randomEvents, objectives, priorities, random})` | monde complet via `registerSystems` (même ordre que le jeu) ; retourne `{world, bus, jobBoard, stockpiles, farms, terrain, run(ticks), collect(event)}`. Options opt-in : `randomEvents: {table, definitions}` enregistre `RandomEventSystem` (voir `eventDefinitions()`) |
 | `makeTerrain(rows)` | terrain depuis un dessin ASCII : `#` mur, `T` arbre, autre sol |
 | `openTerrain(w, h)` | plaine vide |
 | `addDwarf(world, x, y, overrides)` | nain complet ; overrides : `name, hunger, hungerRate, fatigue, fatigueRate, health, morale, courage` (taux à 0 par défaut → besoins figés, scénarios déterministes) |
@@ -24,7 +24,7 @@ auto_invoke: true
 | `eventDefinitions()` | `{beast, dwarf, plant}` pour `RandomEventSystem` dans les tests |
 | `colony.collect(EVENTS.X)` | tableau vivant des payloads reçus — l'outil principal d'assertion |
 
-**Important** : `setupColony` duplique l'ordre des systèmes de `main.js`. Tout nouveau système enregistré dans `main.js` doit l'être aussi dans `helpers.js`, au même rang.
+`setupColony` ne déclare plus l'ordre des systèmes : il appelle `registerSystems` (`src/systems/registerSystems.js`), comme `main.js`. Un nouveau système s'enregistre à un seul endroit.
 
 ## Mapping fichier → périmètre
 
@@ -35,7 +35,8 @@ auto_invoke: true
 | `tests/survival.test.js` | faim/repas, sommeil/lits/soins, priorités de l'arbitre côté besoins |
 | `tests/behaviors.test.js` | poursuite, fuite, combat, mort, moral, crise de nerfs |
 | `tests/colony.test.js` | intégration : colonie complète sur carte générée, bataille, boucle de nourriture |
-| `tests/save.test.js` | sauvegarde : aller-retour, objets portés, volatils vs hystérésis, reprise de simulation |
+| `tests/save.test.js` | sauvegarde : aller-retour, objets portés, volatils vs hystérésis, reprise de simulation, réglages du joueur (priorités, objectifs), méta (graine, durée), calendrier d'immigration, migration v1, format futur refusé |
+| `tests/seed.test.js` | graine : carte identique à graine égale, partie complète rejouée à l'identique (3000 ticks), graines distinctes → colonies distinctes |
 | `tests/doors.test.js` | portes : marchabilité selon l'allégeance, fabrication en tuile, forteresse étanche |
 | `tests/migrants.test.js` | migrants : conditions d'attractivité, plafond, colonie morte |
 | `tests/starvation.test.js` | inanition : agonie, sauvetage, érosion du moral, deuil des témoins |

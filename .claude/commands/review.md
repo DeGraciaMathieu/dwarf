@@ -20,7 +20,7 @@ Revue complète des changements en cours.
 
 **Couverture de tests**
 - Chaque mécanique nouvelle/modifiée a ses scénarios macro dans `tests/` (nominal, empêché, interrompu).
-- Nouveau système enregistré dans `main.js` → aussi dans `tests/helpers.js`, même rang.
+- Nouveau système enregistré dans `src/systems/registerSystems.js` (seule déclaration de l'ordre) ; hasard injecté, pas de `Math.random` en dur ; état durable dans un composant, pas dans un champ de système.
 
 **Maintenabilité**
 - Responsabilité unique par système ; pas de duplication avec un helper existant (`jobMovement`, `materials`, `workEffort`).
