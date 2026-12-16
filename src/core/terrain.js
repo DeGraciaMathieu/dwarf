@@ -259,7 +259,10 @@ function carveCaves(terrain, boundary) {
     const centers = [];
     for (let i = 0; i < count; i++) {
         const cy = 1 + Math.floor(Math.random() * (height - 2));
-        const minX = boundary[cy] + CAVE_MAX_RADIUS + 1;
+        // marge = rayon + ondulation possible de la frontière sur les lignes du blob
+        // (±1/ligne) + 1 mur : garantit que la grotte reste scellée, pas seulement sur
+        // la ligne du centre
+        const minX = boundary[cy] + CAVE_MAX_RADIUS + 3;
         const space = width - 2 - minX;
         if (space < 1) {
             continue;
@@ -283,11 +286,15 @@ function carvePocket(terrain, boundary, cx, cy, radius) {
             const y = cy + dy;
             const inMountain =
                 x > 0 && x < width - 1 && y > 0 && y < height - 1 && x >= boundary[y];
-            if (!inMountain || terrain.get(x, y) !== 'wall') {
+            if (!inMountain) {
                 continue;
             }
+            // le centre est toujours percé (une grotte existe à coup sûr, même sur une
+            // veine) ; le reste, la roche seulement, au hasard pour un contour irrégulier
             const isCenter = dx === 0 && dy === 0;
-            if (isCenter || Math.random() < CAVE_FILL) {
+            if (isCenter) {
+                terrain.set(x, y, 'floor');
+            } else if (terrain.get(x, y) === 'wall' && Math.random() < CAVE_FILL) {
                 terrain.set(x, y, 'floor');
             }
         }
