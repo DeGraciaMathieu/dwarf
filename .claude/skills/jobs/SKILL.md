@@ -13,7 +13,7 @@ File partagée (`src/core/jobBoard.js`) + assignation générique (`src/systems/
 | Étape | Qui | Détail |
 |---|---|---|
 | `post({type, target, ...})` | UI (`designation.js`) ou un système (haul, farm, steward pour les `craft` d'objectif de stock) | le job entre en file, `claimedBy: null` |
-| `claim(entityId, position)` | `JobAssignmentSystem` | le job disponible le plus prioritaire, puis le plus proche (`job.priority`, défaut 0 ; l'outil « Urgent » de `designation.js` pose à 1) ; devient un composant `currentJob {job, path, progress}` sur le nain |
+| `claim(entityId, position, bias)` | `JobAssignmentSystem` | choisit le job au meilleur **score** `job.priority × 1000 + bias(job) − distance` (Chebyshev). L'outil « Urgent » (`designation.js`) pose `priority: 1` = override dur ; `bias(job)` est le **biais de priorité coloniale** (gauges), fourni par `JobAssignmentSystem` via `workPriorities.jobBias` (poids par catégorie de job, borné pour ne pas écraser la distance ; défaut neutre = comportement d'origine). Devient un composant `currentJob {job, path, progress}` sur le nain |
 | `release(job)` | `JobAssignmentSystem` (activité ≠ work), `CombatSystem` (mort) | retour en file, un autre nain le reprendra |
 | `cancel(job)` | `StewardSystem` (cible atteinte ou baissée) | retire un job **non réclamé** de la file ; un job réclamé va à son terme |
 | `markUnreachable(job, reason)` | l'exécutant | job en pause, ignoré par `claim` ; `reason` = `'access'` (chemin bloqué, défaut) ou `'supply'` (matériau/atelier manquant) |
