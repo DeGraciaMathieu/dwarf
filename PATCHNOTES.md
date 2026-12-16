@@ -2,6 +2,26 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — La montagne en pixel art
+
+- **Fini l'ASCII, place au pixel art** : nains, gobelins, animaux, arbres, roche, minerai, meubles et objets sont désormais dessinés en petits sprites, et le sol, l'eau et la glace ont leur texture.
+- **Une interface qui s'adapte à l'écran** : la carte se redimensionne avec la fenêtre, et la désignation à la souris vise toujours la bonne case, quelle que soit la taille d'affichage.
+- **Barre d'outils rangée en trois catégories dépliables** : **Territoire** (Creuser / Couper, Pêche, Démolir), **Zones** et **Construction**, chaque outil avec son icône. L'**outil sélectionné** s'affiche en permanence, avec le bouton **Priorité urgente** à côté.
+- **Panneau latéral repliable** : **Priorités de travail**, **Objectifs de production**, **Événements marquants** et **Journal du quotidien**. Le bandeau du haut affiche en toutes lettres la durée, la population, la saison, la prochaine vague et les chantiers (libres / actifs / bloqués).
+- Les commandes passent en texte : **Ⅱ / ▶ / 3×** pour la vitesse, **Sauver**, **Charger** et **Légende**.
+
+## 2026-12-16 — Priorités de travail de la colonie
+
+- **Nouveau panneau « Priorités de travail »** : trois curseurs, **Nourriture**, **Construction** et **Ressources**, réglables de −2 à +2, orientent le choix des chantiers par les nains.
+- **Nourriture** favorise les plantations, les récoltes et la pêche ; **Construction** favorise la construction ; **Ressources** favorise le minage et la coupe. Le transport et l'artisanat restent neutres.
+- **Une inclinaison, pas un ordre** : un nain préfère un chantier prioritaire, mais pas au point de traverser la carte pour l'atteindre. La **Priorité urgente** passe toujours avant tout le reste.
+- Technique : `jobBoard.claim` accepte un biais générique (score = urgence × 1000 + biais − distance) ; les catégories et la force du biais (5 cases par cran) vivent dans `systems/workPriorities.js`.
+
+## 2026-12-16 — Grottes vraiment scellées
+
+- **Les grottes ne débouchent plus jamais à la surface** : la marge de roche est élargie pour tenir compte des irrégularités du flanc de la montagne.
+- **Chaque grotte prévue existe bel et bien** : son centre est toujours percé, même quand il tombe sur une veine de minerai.
+
 ## 2026-07-27 — Des grottes à percer dans la montagne
 
 - **La montagne cache désormais des grottes** : des cavités naturelles sont enfouies dans la roche, reliées entre elles par des **couloirs sinueux**.
