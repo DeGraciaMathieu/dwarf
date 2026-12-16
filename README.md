@@ -23,6 +23,7 @@ Puis ouvrir http://localhost:8000.
 - **Construction → Mur, Atelier, Lit, Porte, Pont…** : bâtissez votre forteresse — les portes arrêtent les gobelins, pas les ponts.
 - **Immigration** (panneau latéral) : ouvrez ou fermez la colonie aux migrants et fixez la population souhaitée.
 - **Explorer la carte** : flèches ou ZQSD/WASD, clic droit glissé, molette pour zoomer, **C** ou **Recentrer** pour revenir à la colonie, et la mini-carte (cliquez pour y aller).
+- **Milice** : enrôlez un nain depuis sa fiche, peignez une **Caserne** (Zones) et cochez **Au poste** (panneau Militaire) pour qu'elle s'y entraîne ; posez des **Pièges à pointes** (Construction) sur le chemin des gobelins.
 - Cliquez sur un nain pour l'inspecter, utilisez les commandes de pause et de vitesse pour le rythme, **Sauver / Charger** pour votre partie.
 
 Les nouveautés sont consignées dans [PATCHNOTES.md](PATCHNOTES.md).

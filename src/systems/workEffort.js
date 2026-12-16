@@ -29,6 +29,8 @@ export const SKILL_BY_JOB = {
     plant: 'farming',
     harvest: 'farming',
     fish: 'fishing',
+    // pas un job mais une pratique : l'entraînement à la caserne et les coups portés (J32)
+    train: 'combat',
 };
 
 export const SKILL_CATEGORIES = [...new Set(Object.values(SKILL_BY_JOB))];
@@ -68,7 +70,7 @@ export function assignAptitude(world, entityId, random = Math.random) {
 // Appelé par les systèmes de jobs à chaque tick de progrès, à côté de `workEffort`.
 // N'accumule que l'XP brute (composant `experience`) ; la conversion en niveaux est
 // la règle de SkillSystem. Une créature sans `skills` ne gagne rien.
-export function gainExperience(world, entityId, jobType) {
+export function gainExperience(world, entityId, jobType, amount = 1) {
     const category = SKILL_BY_JOB[jobType];
     const skills = world.getComponent(entityId, 'skills');
     if (!category || !skills) {
@@ -81,7 +83,7 @@ export function gainExperience(world, entityId, jobType) {
     }
     // un spécialiste de naissance part du seuil de son niveau, pas de zéro
     experience[category] ??= LEVEL_THRESHOLDS[Math.min(skills[category] ?? 0, MAX_SKILL_LEVEL)];
-    experience[category] += 1;
+    experience[category] += amount;
 }
 
 // niveau correspondant à une XP cumulée (plafonné)

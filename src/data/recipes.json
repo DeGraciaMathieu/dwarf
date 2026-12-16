@@ -173,5 +173,13 @@
         "ingredient": "leather",
         "workshop": "carpentry",
         "consumable": true
+    },
+    "trap": {
+        "label": "un piège à pointes",
+        "ghost": "^",
+        "craftTicks": 10,
+        "produces": "trap",
+        "installsTile": "trap",
+        "workshop": "carpentry"
     }
 }

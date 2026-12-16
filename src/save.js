@@ -15,6 +15,7 @@ const VOLATILE_COMPONENTS = [
     'starving',
     'dehydrated',
     'carrying',
+    'garrisonRoute',
 ];
 
 // Version courante du format. Toute évolution incompatible incrémente ce numéro et
@@ -49,6 +50,7 @@ const ZONE_KEYS = [
     ['infirmary', 'infirmary'],
     ['bedrooms', 'bedrooms'],
     ['huntingGrounds', 'hunting'],
+    ['barracks', 'barracks'],
 ];
 
 // `game.settings` (facultatif) : réglages du joueur — `priorities` (objet),
@@ -95,6 +97,9 @@ function serializeSettings(settings) {
         // le `status` d'un objectif est une restitution recalculée à chaque tick
         objectives: settings.objectives.map(({ recipe, target }) => ({ recipe, target })),
         immigration: settings.immigration ? { ...settings.immigration } : undefined,
+        military: settings.military
+            ? { soldiers: [...settings.military.soldiers], onDuty: settings.military.onDuty }
+            : undefined,
     };
 }
 
@@ -145,6 +150,10 @@ function restoreSettings(settings, saved) {
         return;
     }
     Object.assign(settings.priorities, saved.priorities ?? {});
+    if (settings.military && saved.military) {
+        settings.military.soldiers = [...saved.military.soldiers];
+        settings.military.onDuty = saved.military.onDuty;
+    }
     if (settings.immigration && saved.immigration) {
         Object.assign(settings.immigration, saved.immigration);
     }

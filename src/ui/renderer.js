@@ -1,8 +1,9 @@
 import { drawSprite, drawTerrain } from './pixelArt.js';
 
 export class Renderer {
-    constructor(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, tileSize, camera, huntingGrounds) {
+    constructor(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, tileSize, camera, huntingGrounds, barracks) {
         this.huntingGrounds = huntingGrounds;
+        this.barracks = barracks;
         this.canvas = canvas;
         this.terrain = terrain;
         this.jobBoard = jobBoard;
@@ -99,6 +100,7 @@ export class Renderer {
             [this.infirmary, () => '#3c1a1a'],
             [this.bedrooms, () => '#233042'],
             [this.huntingGrounds, () => '#3a3a14'],
+            [this.barracks, () => '#40221c'],
         ];
         for (const [zone, color] of zoneLayers) {
             if (!zone) {
@@ -175,6 +177,7 @@ export class Renderer {
             const y = position.y * tileSize;
             this.drawHealthBar(world, entityId, x, y);
             this.drawMoraleDot(world, entityId, x, y);
+            this.drawSoldierFlag(world, entityId, x, y);
         }
     }
 
@@ -190,6 +193,18 @@ export class Renderer {
         ctx.fillRect(x + 2, y + 1, width, 3);
         ctx.fillStyle = ratio > 0.5 ? '#5ac05a' : ratio > 0.25 ? '#c0a030' : '#c05030';
         ctx.fillRect(x + 2, y + 1, width * ratio, 3);
+    }
+
+    // fanion rouge au-dessus d'un soldat (J32)
+    drawSoldierFlag(world, entityId, x, y) {
+        if (!world.getComponent(entityId, 'soldier')) {
+            return;
+        }
+        const { ctx, tileSize } = this;
+        ctx.fillStyle = '#5a4a3a';
+        ctx.fillRect(x + tileSize - 5, y + 1, 1, 7);
+        ctx.fillStyle = '#d04a3a';
+        ctx.fillRect(x + tileSize - 4, y + 1, 4, 3);
     }
 
     drawMoraleDot(world, entityId, x, y) {

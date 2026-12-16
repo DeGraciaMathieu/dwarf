@@ -2,6 +2,14 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Aux armes !
+
+- **Levez une milice** : sur la fiche d'un nain, **Enrôler comme soldat**. « Vala rejoint la milice. » Un fanion rouge le distingue sur la carte.
+- **Un soldat ne fuit jamais** : face aux gobelins il tient la ligne, et il part au contact de plus loin qu'un civil.
+- **Nouvelle zone « Caserne »** et ordre **Au poste** (nouveau panneau **Militaire**) : la milice s'y rassemble, une case chacun, et s'y **entraîne**. Elle reprend le travail quand on lève l'ordre, et les besoins passent toujours avant.
+- **Nouvelle aptitude « Combat »** : elle progresse à l'entraînement et à chaque coup porté. Chaque niveau ajoute un point de dégâts, donc un vétéran abat un gobelin bien plus vite qu'une recrue.
+- **Piège à pointes** (Construction, fabriqué à la menuiserie) : il frappe durement le premier gobelin qui marche dessus, puis doit être reposé. Les nains et le gibier passent dessus sans risque. « Un piège à pointes a terrassé un gobelin ! »
+
 ## 2026-12-16 — Des sauvegardes fidèles
 
 - **Une partie chargée reprend exactement où elle s'était arrêtée** : le hasard est sauvegardé avec la partie, donc les vagues, les migrants, les événements et les errances suivent le même cours que si l'on n'avait jamais quitté.

@@ -11,6 +11,9 @@ import { RandomEventSystem } from './randomEventSystem.js';
 import { WildlifeSystem, gameDefinitions } from './wildlifeSystem.js';
 import { HuntSystem } from './huntSystem.js';
 import { CaravanSystem } from './caravanSystem.js';
+import { MilitarySystem } from './militarySystem.js';
+import { GarrisonSystem } from './garrisonSystem.js';
+import { TrapSystem } from './trapSystem.js';
 import { StewardSystem } from './stewardSystem.js';
 import { ThreatField } from './threatField.js';
 import { ArbiterSystem } from './arbiterSystem.js';
@@ -90,8 +93,9 @@ export function registerSystems(world, {
     caravan = null,
     objectives = null,
     priorities = null,
+    military = null,
 }) {
-    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, huntingGrounds } = zones;
+    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, huntingGrounds, barracks } = zones;
     const { items, plants, recipes, creatures } = data;
     const systems = {};
     const add = (system) => {
@@ -127,6 +131,9 @@ export function registerSystems(world, {
     if (objectives) {
         add(new StewardSystem(jobBoard, recipes, items, objectives));
     }
+    if (military && barracks) {
+        add(new MilitarySystem(military, barracks));
+    }
     const threatField = add(new ThreatField(terrain));
     add(new ArbiterSystem(jobBoard, infirmary, threatField));
     add(new JobAssignmentSystem(jobBoard, priorities));
@@ -138,6 +145,9 @@ export function registerSystems(world, {
     add(new HealSystem(terrain, infirmary));
     add(new FleeSystem(terrain, threatField));
     add(new FightSystem(terrain));
+    if (barracks) {
+        add(new GarrisonSystem(terrain, barracks));
+    }
     add(new BrawlSystem(terrain));
     add(new TantrumSystem(terrain, random));
     add(new DigSystem(jobBoard, terrain, items.stone, items.ore));
@@ -160,6 +170,8 @@ export function registerSystems(world, {
     add(new CombatSystem(jobBoard, items.corpse));
     add(new InjurySystem(jobBoard, items.corpse));
     add(new MovementSystem(terrain, random));
+    // après tous les déplacements : un hostile posé sur un piège le déclenche
+    add(new TrapSystem(terrain, jobBoard, items.corpse));
     add(new JobAlertSystem(jobBoard));
     add(new ChronicleSystem(eventBus));
     return systems;
