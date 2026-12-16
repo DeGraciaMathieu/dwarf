@@ -286,7 +286,8 @@ aside h2 {
 }
 
 #priorities,
-#immigration {
+#immigration,
+#military {
     margin-bottom: 16px;
     padding: 8px;
     border: 1px solid var(--line);
@@ -408,3 +409,13 @@ aside h2 {
 .aptitudes .skill-bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .aptitudes .skill-bar span { display: block; height: 100%; background: var(--accent); }
 .aptitudes .skill-max { color: var(--accent); text-align: right; }
+
+#military .military-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+#military input[type="checkbox"] { accent-color: var(--accent); }
+#military .military-list { list-style: none; margin: 8px 0 0; padding: 0; }
+#military .military-list li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 12px; border-top: 1px solid var(--line); }
+#military .military-meta, #military .military-hint { color: var(--muted); font-size: 11px; }
+#military .military-hint { margin: 8px 0 0; }
+.enlistment button { margin-top: 6px; background: #202b25; color: #b9c7b9; border: 1px solid var(--line); border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+.enlistment button:hover { border-color: var(--accent); }
+.soldier-badge { margin: 0; color: #e0806a; }

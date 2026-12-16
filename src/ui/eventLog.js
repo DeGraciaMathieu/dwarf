@@ -11,6 +11,7 @@ const SKILL_NAMES = {
     building: 'bâtisseur',
     farming: 'cultivateur',
     fishing: 'pêcheur',
+    combat: 'combattant',
 };
 
 const JOB_LABELS = {
@@ -168,6 +169,19 @@ export class EventLog {
         });
         eventBus.on(EVENTS.WILDLIFE_ARRIVED, ({ label }) => {
             this.append(`${label[0].toUpperCase()}${label.slice(1)} s'aventure sur vos terres.`);
+        });
+        eventBus.on(EVENTS.SOLDIER_ENLISTED, ({ entityId }) => {
+            this.append(`${dwarfName(entityId)} rejoint la milice.`, false, true);
+        });
+        eventBus.on(EVENTS.SOLDIER_DISCHARGED, ({ entityId }) => {
+            this.append(`${dwarfName(entityId)} retourne à la vie civile.`);
+        });
+        eventBus.on(EVENTS.TRAP_SPRUNG, ({ killed }) => {
+            this.append(
+                killed ? 'Un piège à pointes a terrassé un gobelin !' : 'Un gobelin a marché sur un piège à pointes !',
+                false,
+                true
+            );
         });
         eventBus.on(EVENTS.CARAVAN_ARRIVED, () => {
             this.append('Une caravane marchande approche du comptoir.', false, true);

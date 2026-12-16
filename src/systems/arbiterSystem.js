@@ -13,6 +13,10 @@ const SOCIALIZE_SCORE = 50;
 // travailler/errer (donc on ne dérive pas vers lui) sans pour autant paniquer,
 // mais un vrai besoin (faim, soif…) reprend le dessus
 const HOLD_SCORE = 20;
+// soldat au poste (J32) : rejoint la caserne et s'entraîne plutôt que de travailler
+const GARRISON_SCORE = 15;
+// un soldat engage l'ennemi de plus loin qu'un civil ne le fuit
+const SOLDIER_ENGAGE_RANGE = 14;
 const WORK_SCORE = 10;
 const WANDER_SCORE = 1;
 
@@ -67,6 +71,7 @@ export class ArbiterSystem {
             { type: 'heal', score: this.healScore(world) },
             { type: 'rescue', score: this.rescueScore(world) },
             { type: 'socialize', score: this.socializeScore(world, entityId) },
+            { type: 'garrison', score: this.garrisonScore(world, entityId) },
             { type: 'work', score: this.workScore(world, entityId) },
             { type: 'wander', score: WANDER_SCORE },
         ];
@@ -75,6 +80,10 @@ export class ArbiterSystem {
     }
 
     fightScore(world, entityId) {
+        // un soldat ne fuit jamais : il engage tout ennemi à sa portée d'engagement
+        if (world.getComponent(entityId, 'soldier')) {
+            return this.dangerNear(world, entityId, SOLDIER_ENGAGE_RANGE) ? FLEE_SCORE : 0;
+        }
         if (!this.dangerNear(world, entityId)) {
             return 0;
         }
@@ -82,7 +91,7 @@ export class ArbiterSystem {
     }
 
     fleeScore(world, entityId) {
-        if (!this.dangerNear(world, entityId)) {
+        if (world.getComponent(entityId, 'soldier') || !this.dangerNear(world, entityId)) {
             return 0;
         }
         return this.isBrave(world, entityId) ? 0 : FLEE_SCORE;
@@ -157,9 +166,13 @@ export class ArbiterSystem {
 
     // danger réel : un hostile est à portée en distance de cheminement — un ennemi
     // muré ou derrière une porte (distance Infinity) ne provoque ni panique ni charge
-    dangerNear(world, entityId) {
+    dangerNear(world, entityId, range = FLEE_RANGE) {
         const position = world.getComponent(entityId, 'position');
-        return this.threatField.distanceAt(position.x, position.y) <= FLEE_RANGE;
+        return this.threatField.distanceAt(position.x, position.y) <= range;
+    }
+
+    garrisonScore(world, entityId) {
+        return world.getComponent(entityId, 'soldier')?.onDuty ? GARRISON_SCORE : 0;
     }
 
     isBrave(world, entityId) {

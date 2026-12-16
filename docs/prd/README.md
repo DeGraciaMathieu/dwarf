@@ -89,7 +89,7 @@ Des décisions qui s'entrelacent au-delà de la survie.
 
 | # | PRD | Impact / Effort |
 |---|-----|-----------------|
-| 32 | [J32 — Couche militaire (soldats, entraînement, pièges)](J32-militaire.md) | Fort / Élevé |
+| 32 | [J32 — Couche militaire (soldats, entraînement, pièges)](J32-militaire.md) ✅ | Fort / Élevé |
 | 33 | [J33 — Progression des aptitudes par l'expérience](J33-progression-aptitudes.md) ✅ | Moyen / Moyen |
 | 34 | [J34 — Santé approfondie (maladies et séquelles)](J34-sante-approfondie.md) | Moyen / Moyen |
 | 35 | [J35 — Gouvernance : chef et mandats](J35-gouvernance.md) | Moyen / Moyen |

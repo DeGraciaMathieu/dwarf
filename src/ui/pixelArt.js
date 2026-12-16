@@ -8,6 +8,8 @@ const SPRITES = {
     'w': ['.....a.a', '.....aaa', '..aaaaab', '.aaaaaa.', 'a.aaaa..', '..a..a..', '..a..a..', '........'],
     'b': ['........', '..a..a..', '.aaaaaa.', '.aaaaabb', 'aaaaaacc', '.aaaaa..', '..a..a..', '........'],
     'D': ['a......a', 'aa....aa', 'aaa..aaa', '.aabba..', '..bcbc..', '.bbbbbb.', 'bb.bb.bb', '..b..b..'],
+    // piège à pointes (J32)
+    '^': ['........', '........', '.a..a..a', '.a..a..a', 'aaa.aaa.', 'bbbbbbbb', 'cccccccc', '........'],
     // marchand de la caravane (G23)
     'M': ['..aaaa..', '.aaaaaa.', '..bccb..', '..bbbb..', '.dddddd.', 'dddeeddd', '.dddddd.', '..d..d..'],
     // gibier et produits de la chasse (G22)
@@ -53,6 +55,7 @@ const PALETTES = {
     'a': ['#8ca565', '#232c21', '#c5a16a', '#986d43', '#cdbb88'],
     'G': ['#d6b05e', '#81945b', '#232d22', '#9d5343', '#d0ba91'],
     'D': ['#a95039', '#c98147', '#ffe097'],
+    '^': ['#d8d2ad', '#7a5430', '#4d4030'],
     'M': ['#7a3a5a', '#e7bb8c', '#242c22', '#a8643a', '#d8b45a'],
     'c': ['#e8dcc0', '#a8743f'],
     'x': ['#9a4a3a', '#d8a090', '#e8dcc0'],
@@ -116,7 +119,7 @@ export function drawTerrain(ctx, kind, x, y, size) {
         ctx.fillStyle = '#3b4840';
         ctx.fillRect(px, py, size, size);
         drawSprite(ctx, kind === 'ore' ? '○' : '#', '#c29d5d', px, py, size);
-    } else if (kind === 'tree' || kind === 'door' || kind === 'bridge') {
-        drawSprite(ctx, { tree: '♣', door: '+', bridge: '≡' }[kind], '#b79966', px, py, size);
+    } else if (kind === 'tree' || kind === 'door' || kind === 'bridge' || kind === 'trap') {
+        drawSprite(ctx, { tree: '♣', door: '+', bridge: '≡', trap: '^' }[kind], '#b79966', px, py, size);
     }
 }

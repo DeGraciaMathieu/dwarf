@@ -11,6 +11,8 @@ import { defaultPriorities } from './systems/workPriorities.js';
 import { defaultObjectives } from './systems/stewardSystem.js';
 import { populateColony, chooseEmbarkSite } from './systems/embarkSetup.js';
 import { defaultImmigration, MAX_POPULATION } from './systems/migrantSystem.js';
+import { defaultMilitary } from './systems/militarySystem.js';
+import { MilitaryPanel } from './ui/militaryPanel.js';
 import { createRandom, randomSeedText } from './core/random.js';
 import { Renderer } from './ui/renderer.js';
 import { EventLog } from './ui/eventLog.js';
@@ -46,7 +48,7 @@ async function main() {
     const toolGlyphs = {
         designate: 'γ', fishing: 'α', demolish: '†', build: '#',
         stockpile: 'Π', 'stockpile:food': '%', 'stockpile:materials': '=',
-        'stockpile:pantry': 'Ω', 'stockpile:trade': 'M', farm: '♠', grave: '†', hunting: 'c', infirmary: 'δ', bedroom: 'Ξ',
+        'stockpile:pantry': 'Ω', 'stockpile:trade': 'M', farm: '♠', grave: '†', hunting: 'c', barracks: '/', infirmary: 'δ', bedroom: 'Ξ',
     };
     document.querySelectorAll('[data-tool]').forEach((button) => {
         const icon = document.createElement('canvas');
@@ -78,15 +80,17 @@ async function main() {
         infirmary: new Zone(),
         bedrooms: new Zone(),
         huntingGrounds: new Zone(),
+        barracks: new Zone(),
     };
-    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, huntingGrounds } = zones;
+    const { stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, huntingGrounds, barracks } = zones;
     // réglages du joueur (intentions) : lus par les systèmes, écrits par l'UI, sauvegardés
     const settings = {
         priorities: defaultPriorities(),
         objectives: defaultObjectives(),
         immigration: defaultImmigration(),
+        military: defaultMilitary(),
     };
-    const { priorities, objectives, immigration } = settings;
+    const { priorities, objectives, immigration, military } = settings;
 
     const { goblinSpawn } = registerSystems(world, {
         terrain,
@@ -106,6 +110,7 @@ async function main() {
         randomEvents: { table: events, definitions: { creatures, plant: plants.mushroom } },
         objectives,
         priorities,
+        military,
     });
 
     const site = chooseEmbarkSite(terrain, spawnRegion, random);
@@ -114,7 +119,7 @@ async function main() {
 
     const canvas = document.getElementById('game');
     const camera = new Camera(terrain.width, terrain.height, TILE_SIZE);
-    const renderer = new Renderer(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, TILE_SIZE, camera, huntingGrounds);
+    const renderer = new Renderer(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, TILE_SIZE, camera, huntingGrounds, barracks);
     const minimap = new Minimap(document.getElementById('minimap'), terrain, camera);
     // barycentre des nains vivants (repli : le site de débarquement)
     const colonyCenter = () => {
@@ -142,7 +147,8 @@ async function main() {
         eventBus,
         world
     );
-    const inspection = new InspectionPanel(document.getElementById('inspection'), world, bedrooms);
+    const inspection = new InspectionPanel(document.getElementById('inspection'), world, bedrooms, military);
+    const militaryPanel = new MilitaryPanel(document.getElementById('military'), world, military, barracks);
     const objectivesPanel = new ObjectivesPanel(document.getElementById('objectives'), objectives, recipes);
     const prioritiesPanel = new PrioritiesPanel(document.getElementById('priorities'), priorities);
     const immigrationPanel = new ImmigrationPanel(document.getElementById('immigration'), immigration, MAX_POPULATION);
@@ -161,6 +167,7 @@ async function main() {
         infirmary,
         bedrooms,
         huntingGrounds,
+        barracks,
         recipes,
         camera,
         onDwarfClick: (x, y) => inspection.selectAt(x, y),
@@ -179,6 +186,7 @@ async function main() {
             inspection.render();
             objectivesPanel.render();
             legendPanel.render();
+            militaryPanel.render();
             hud.render(tick);
         },
     });

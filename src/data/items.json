@@ -237,5 +237,10 @@
             "armor": { "defense": 2 },
             "tradeGood": { "value": 12 }
         }
+    },
+    "trap": {
+        "glyph": "^",
+        "color": "#b0a080",
+        "components": {}
     }
 }

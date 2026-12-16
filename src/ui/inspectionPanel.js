@@ -15,6 +15,7 @@ const ACTIVITY_LABELS = {
     rescue: 'Secourt un blessé',
     heal: 'Soigne un blessé',
     incapacitated: 'À terre, blessé',
+    garrison: 'À la caserne',
     work: 'Travaille',
     wander: 'Oisif',
 };
@@ -40,6 +41,7 @@ const SKILL_LABELS = {
     building: 'Construction',
     farming: 'Agriculture',
     fishing: 'Pêche',
+    combat: 'Combat',
 };
 
 // nom d'un équipement d'après son glyphe (les items ne portent pas de nom)
@@ -54,11 +56,31 @@ const EQUIPMENT_LABELS = {
 };
 
 export class InspectionPanel {
-    constructor(element, world, bedrooms) {
+    constructor(element, world, bedrooms, military = null) {
         this.element = element;
         this.world = world;
         this.bedrooms = bedrooms;
+        this.military = military;
         this.selectedId = null;
+        // le panneau est régénéré à chaque image : `pointerdown` (et non `click`) pour
+        // qu'un bouton remplacé entre l'appui et le relâché réagisse quand même.
+        // N'écrit que le registre militaire (intention du joueur), jamais un composant.
+        if (!military) {
+            return;
+        }
+        element.addEventListener('pointerdown', (event) => {
+            const button = event.target.closest('button[data-enlist]');
+            if (!button || this.selectedId === null) {
+                return;
+            }
+            const soldiers = this.military.soldiers;
+            if (soldiers.includes(this.selectedId)) {
+                this.military.soldiers = soldiers.filter((id) => id !== this.selectedId);
+            } else {
+                soldiers.push(this.selectedId);
+            }
+            event.preventDefault();
+        });
     }
 
     selectAt(x, y) {
@@ -98,6 +120,7 @@ export class InspectionPanel {
             </div>
             ${this.moods()}
             ${this.details()}
+            ${this.enlistment()}
         `;
     }
 
@@ -114,6 +137,17 @@ export class InspectionPanel {
             return '';
         }
         return `<div class="section details">${parts.join('')}</div>`;
+    }
+
+    enlistment() {
+        if (!this.military) {
+            return '';
+        }
+        const enlisted = this.military.soldiers.includes(this.selectedId);
+        return `<div class="section enlistment">
+            ${enlisted ? '<p class="soldier-badge">Soldat de la milice</p>' : ''}
+            <button data-enlist>${enlisted ? 'Rendre à la vie civile' : 'Enrôler comme soldat'}</button>
+        </div>`;
     }
 
     // traits de caractère marquants (sociabilité, tempérament)

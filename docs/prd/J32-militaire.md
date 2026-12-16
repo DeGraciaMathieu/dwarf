@@ -1,6 +1,6 @@
 # PRD J32 — Couche militaire (soldats, entraînement, pièges)
 
-**Lot :** J — Profondeur · **Point :** 32 · **Statut :** 🔲 À faire · **Impact / Effort :** Fort / Élevé
+**Lot :** J — Profondeur · **Point :** 32 · **Statut :** ✅ Fait · **Impact / Effort :** Fort / Élevé
 
 ## Problème
 
@@ -52,6 +52,13 @@ Ajouter une **couche de contrôle défensif** pilotée par le joueur, tout en re
 Deux forks à trancher :
 1. **Enrôlement** : draft par bascule/Zone (marquer les nains présents dans la Zone de rassemblement comme soldats) vs **panneau d'escouade** dédié (sélection explicite, roster). Le premier est data/Zone-first et léger ; le second offre plus de contrôle mais demande de l'UI.
 2. **Entraînement** : entraînement passif tant que le soldat est « au poste » sur la Zone vs entraînement actif sous forme de job dédié (comme `equip`). Impacte le rythme de progression et le couplage à J33.
+
+## Décisions retenues (implémentation)
+
+- **Enrôlement par registre** : réglage joueur `military {soldiers, onDuty}` (comme les objectifs), écrit depuis la fiche du nain (*Enrôler comme soldat* / *Rendre à la vie civile*) et le panneau **Militaire** ; `militarySystem` en dérive le marqueur `soldier` à chaque tick (auto-réparable, l'UI ne touche jamais un composant).
+- **Entraînement passif** à la **Caserne** (zone) tant que la milice est *Au poste* : 1 XP de `combat` par tick ; les coups portés en vrai combat rapportent aussi (+5). Branché sur J33 via `SKILL_BY_JOB.train = 'combat'` ; +1 dégât par niveau.
+- **Arbitrage** : un soldat ne fuit jamais et engage à 14 pas ; *Au poste* → activité `garrison` (score 15 : au-dessus du travail, sous tout besoin).
+- **Piège à pointes** : tuile `trap` fabriquée à la menuiserie et posée comme une porte ; 12 dégâts au premier hostile, puis désarmé (à reconstruire).
 
 ## Critères d'acceptation
 

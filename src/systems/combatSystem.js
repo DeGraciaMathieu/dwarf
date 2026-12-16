@@ -1,5 +1,9 @@
 import { EVENTS } from '../events/events.js';
 import { kill } from './death.js';
+import { gainExperience } from './workEffort.js';
+
+// expérience de combat (J32/J33) gagnée par un nain à chaque coup porté en vrai combat
+const STRIKE_EXPERIENCE = 5;
 
 const PROVOKED_TTL = 30;
 const WOUND_THRESHOLD = 8;
@@ -115,7 +119,11 @@ export class CombatSystem {
         const health = world.getComponent(targetId, 'health');
         const damage = bareFisted
             ? combat.damage
-            : combat.damage + this.weaponDamage(world, attackerId) + this.commandBonus(world, attackerId);
+            : combat.damage + this.weaponDamage(world, attackerId) + this.commandBonus(world, attackerId)
+                + this.combatSkill(world, attackerId);
+        if (!bareFisted && world.getComponent(attackerId, 'worker')) {
+            gainExperience(world, attackerId, 'train', STRIKE_EXPERIENCE);
+        }
         health.value -= Math.max(1, damage - this.armorDefense(world, targetId));
         const isDwarf = world.getComponent(targetId, 'worker') !== undefined;
         if (!isDwarf) {
@@ -157,6 +165,11 @@ export class CombatSystem {
         const weaponId = equipment?.weapon;
         const weapon = weaponId != null ? world.getComponent(weaponId, 'weapon') : null;
         return weapon ? weapon.damage : 0;
+    }
+
+    // aptitude de combat (entraînement, J32) : +1 dégât par niveau
+    combatSkill(world, entityId) {
+        return world.getComponent(entityId, 'skills')?.combat ?? 0;
     }
 
     armorDefense(world, entityId) {

@@ -9,6 +9,7 @@ const TILE_COLORS = {
     ice: '#a8ccdf',
     door: '#a07040',
     bridge: '#a07040',
+    trap: '#b0a080',
 };
 const DWARF_COLOR = '#f2d47c';
 const HOSTILE_COLOR = '#e0483a';

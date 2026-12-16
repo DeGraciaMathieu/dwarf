@@ -14,6 +14,7 @@ export class DesignationControl {
         infirmary,
         bedrooms,
         huntingGrounds,
+        barracks,
         recipes,
         camera,
         onDwarfClick,
@@ -30,6 +31,7 @@ export class DesignationControl {
         this.infirmary = infirmary;
         this.bedrooms = bedrooms;
         this.huntingGrounds = huntingGrounds;
+        this.barracks = barracks;
         this.recipes = recipes;
         this.onDwarfClick = onDwarfClick;
         this.mode = 'designate';
@@ -157,7 +159,8 @@ export class DesignationControl {
             this.graves.has(x, y) ||
             this.infirmary.has(x, y) ||
             this.bedrooms.has(x, y) ||
-            this.huntingGrounds?.has(x, y)
+            this.huntingGrounds?.has(x, y) ||
+            this.barracks?.has(x, y)
         ) {
             return;
         }
@@ -177,6 +180,8 @@ export class DesignationControl {
             this.bedrooms.add(x, y);
         } else if (this.mode === 'hunting') {
             this.huntingGrounds.add(x, y);
+        } else if (this.mode === 'barracks') {
+            this.barracks.add(x, y);
         }
     }
 
@@ -242,7 +247,7 @@ export class DesignationControl {
     }
 
     removeZoneAt(x, y) {
-        for (const zone of [this.stockpiles, this.farms, this.fishingSpots, this.graves, this.infirmary, this.bedrooms, this.huntingGrounds]) {
+        for (const zone of [this.stockpiles, this.farms, this.fishingSpots, this.graves, this.infirmary, this.bedrooms, this.huntingGrounds, this.barracks]) {
             if (zone.has(x, y)) {
                 zone.remove(x, y);
                 return;
