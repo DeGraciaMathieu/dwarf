@@ -45,6 +45,8 @@ Logique : la saison avance, les besoins montent, le moral encaisse, l'intendance
 
 **Progression des aptitudes** (`skillSystem.js`, juste après les exécutants de jobs) : les systèmes de jobs appellent `gainExperience(world, id, jobType)` à côté de `workEffort` (1 XP par tick de travail, composant `experience {catégorie: xp}`) ; `SkillSystem` convertit l'XP en niveaux de `skills` via `LEVEL_THRESHOLDS` (plafond `MAX_SKILL_LEVEL = 5`), sans jamais faire régresser un niveau, et émet `dwarf.leveled-up {entityId, skill, level}`. Un spécialiste de naissance démarre son XP au seuil de son niveau. Le gain de vitesse reste porté par `skillFactor`.
 
+**Chef-d'œuvre** (`craftSystem.tryMasterwork`, H27) : à l'achèvement d'une pièce portant `weapon` ou `armor`, tirage (RNG injecté) contre `masterworkChance` (`workEffort.js`, par niveau d'artisanat : nul jusqu'au niveau 2). Succès → stat ×1,5 (au moins +1), composant `masterwork {maker}`, teinte dorée, `masterwork.crafted {entityId, itemId, label}` (moral `masterwork` +20, journal marquant, chronique `masterworksLog`). La chronique compte toute fabrication en `crafted` et les vrais chefs-d'œuvre en `masterworks`.
+
 **Immigration** (`migrantSystem.js`) : calendrier dans l'entité-composant singleton `immigration {ticks, nextCheck}` ; à chaque rendez-vous (hors hiver), lit le réglage du joueur `{open, cap}` (`defaultImmigration()`, plafonné par `MAX_POPULATION`). Colonie sans surplus de nourriture → `migrants.turned-away {reason: 'famine'}` ; accueil fermé → `{reason: 'closed'}` ; plafond joueur atteint → rien (choix assumé du joueur).
 
 ## Où placer du nouveau code

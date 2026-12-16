@@ -1,14 +1,20 @@
 import { EVENTS } from '../events/events.js';
 import { approach } from './jobMovement.js';
-import { workEffort, gainExperience } from './workEffort.js';
+import { workEffort, gainExperience, masterworkChance } from './workEffort.js';
 import { nearestFreeMaterial } from './materials.js';
 
+// bonus d'une pièce de maître : +50 % sur la stat de combat, au moins +1
+const MASTERWORK_BONUS = 1.5;
+const MASTERWORK_COLOR = '#f2c14e';
+const MASTERWORK_STATS = { weapon: 'damage', armor: 'defense' };
+
 export class CraftSystem {
-    constructor(jobBoard, terrain, recipes, itemDefinitions) {
+    constructor(jobBoard, terrain, recipes, itemDefinitions, random = Math.random) {
         this.jobBoard = jobBoard;
         this.terrain = terrain;
         this.recipes = recipes;
         this.itemDefinitions = itemDefinitions;
+        this.random = random;
     }
 
     update(world, eventBus) {
@@ -55,6 +61,7 @@ export class CraftSystem {
         }
         world.destroyEntity(carrying.itemId);
         const productId = this.createProduct(world, this.itemDefinitions[recipe.produces]);
+        this.tryMasterwork(world, eventBus, entityId, productId, recipe);
         if (recipe.consumable) {
             world.removeComponent(entityId, 'carrying');
             world.addComponent(productId, 'position', {
@@ -69,6 +76,26 @@ export class CraftSystem {
         world.addComponent(entityId, 'carrying', { itemId: productId });
         currentJob.job.producedId = productId;
         currentJob.path = null;
+    }
+
+    // H27 : un artisan qualifié peut se surpasser sur une arme ou une armure. Le tirage
+    // n'a lieu qu'une fois, à l'achèvement ; le résultat est figé sur la pièce.
+    tryMasterwork(world, eventBus, entityId, productId, recipe) {
+        const slot = Object.keys(MASTERWORK_STATS).find((name) => world.getComponent(productId, name));
+        if (!slot) {
+            return;
+        }
+        const chance = masterworkChance(world, entityId);
+        if (chance <= 0 || this.random() >= chance) {
+            return;
+        }
+        const stats = world.getComponent(productId, slot);
+        const stat = MASTERWORK_STATS[slot];
+        stats[stat] = Math.max(stats[stat] + 1, Math.round(stats[stat] * MASTERWORK_BONUS));
+        const maker = world.getComponent(entityId, 'identity')?.name ?? null;
+        world.addComponent(productId, 'masterwork', { maker });
+        world.getComponent(productId, 'renderable').color = MASTERWORK_COLOR;
+        eventBus.emit(EVENTS.MASTERWORK_CRAFTED, { entityId, itemId: productId, label: recipe.label });
     }
 
     install(world, eventBus, entityId, currentJob) {

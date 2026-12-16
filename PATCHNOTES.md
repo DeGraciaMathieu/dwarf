@@ -2,6 +2,13 @@
 
 Résumé de chaque chantier, du plus récent au plus ancien. Nouvelles features d'abord, équilibrage et corrections ensuite.
 
+## 2026-12-16 — Des chefs-d'œuvre à la forge
+
+- **Les meilleurs artisans se surpassent** : un forgeron **confirmé** ou mieux peut façonner une **arme ou une armure de maître**. La chance grandit avec le rang, jusqu'à une pièce sur cinq pour un maître.
+- **Une pièce de maître frappe ou protège 50 % mieux**. Elle brille d'un **éclat doré** sur la carte, et la fiche du nain qui la porte indique « de maître ».
+- **Fierté de l'artisan** : « Dolgrin a façonné un chef-d'œuvre : une épée ! » s'affiche parmi les **événements marquants**, et le moral de l'artisan grimpe (« est fier d'un chef-d'œuvre »).
+- **La Légende distingue enfin les pièces fabriquées des vrais chefs-d'œuvre**, et liste ces derniers avec leur auteur. Dans les anciennes sauvegardes, les « chefs-d'œuvre » d'avant (qui comptaient toute fabrication) deviennent des pièces fabriquées.
+
 ## 2026-12-16 — C'est en forgeant qu'on devient forgeron
 
 - **Les nains progressent en travaillant** : chaque coup de pioche, de hache, de marteau ou de bêche fait gagner de l'expérience dans l'aptitude correspondante (minage, bûcheronnage, artisanat, construction, agriculture, pêche).

@@ -37,6 +37,7 @@ auto_invoke: true
 | `tests/colony.test.js` | intégration : colonie complète sur carte générée, bataille, boucle de nourriture |
 | `tests/save.test.js` | sauvegarde : aller-retour, objets portés, volatils vs hystérésis, reprise de simulation, réglages du joueur (priorités, objectifs), méta (graine, durée), calendrier d'immigration, migration v1, format futur refusé |
 | `tests/skills.test.js` | progression des aptitudes (J33) : gain de niveau à l'usage + journal, accélération mesurée, spécialiste sans régression, plafond, créature sans aptitudes, interruption, sauvegarde (`addDwarf(world, x, y, { skills: {...} })` pose le composant `skills`) |
+| `tests/masterwork.test.js` | chef-d'œuvre (H27) : maître forgeron + tirage forcé → épée majorée, fierté ; artisan peu qualifié jamais ; tirage raté ; bière exclue ; chronique + sauvegarde ; migration v2 → v3 de la chronique |
 | `tests/seed.test.js` | graine : carte identique à graine égale, partie complète rejouée à l'identique (3000 ticks), graines distinctes → colonies distinctes |
 | `tests/doors.test.js` | portes : marchabilité selon l'allégeance, fabrication en tuile, forteresse étanche |
 | `tests/migrants.test.js` | migrants : conditions d'attractivité, plafond, colonie morte ; contrôle joueur (C12) : accueil fermé, plafond joueur, réouverture, refus pour famine journalisé (`setupColony(terrain, { migrants: true, immigration: {open, cap} })`) |
