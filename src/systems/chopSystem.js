@@ -1,7 +1,7 @@
 import { EVENTS } from '../events/events.js';
 import { approach } from './jobMovement.js';
 import { spawnFromDefinition } from '../core/spawn.js';
-import { workEffort } from './workEffort.js';
+import { workEffort, gainExperience } from './workEffort.js';
 
 const CHOP_TICKS = 8;
 
@@ -29,6 +29,7 @@ export class ChopSystem {
                 continue;
             }
             currentJob.progress += workEffort(world, entityId, currentJob.job.type);
+            gainExperience(world, entityId, currentJob.job.type);
             if (currentJob.progress >= CHOP_TICKS) {
                 this.terrain.set(target.x, target.y, 'floor');
                 spawnFromDefinition(world, this.logDefinition, target);

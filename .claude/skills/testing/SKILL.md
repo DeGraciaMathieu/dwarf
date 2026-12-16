@@ -17,7 +17,7 @@ auto_invoke: true
 | `setupColony(terrain, {goblinSpawner, migrants, randomEvents, objectives, priorities, random})` | monde complet via `registerSystems` (même ordre que le jeu) ; retourne `{world, bus, jobBoard, stockpiles, farms, terrain, run(ticks), collect(event)}`. Options opt-in : `randomEvents: {table, definitions}` enregistre `RandomEventSystem` (voir `eventDefinitions()`) |
 | `makeTerrain(rows)` | terrain depuis un dessin ASCII : `#` mur, `T` arbre, autre sol |
 | `openTerrain(w, h)` | plaine vide |
-| `addDwarf(world, x, y, overrides)` | nain complet ; overrides : `name, hunger, hungerRate, fatigue, fatigueRate, health, morale, courage` (taux à 0 par défaut → besoins figés, scénarios déterministes) |
+| `addDwarf(world, x, y, overrides)` | nain complet ; overrides : `name, hunger, hungerRate, fatigue, fatigueRate, health, morale, courage, skills` (sans `skills`, pas de composant d'aptitudes) (taux à 0 par défaut → besoins figés, scénarios déterministes) |
 | `addGoblin / addBread / addLog / addBed / addMushroom / addBrewery / addBeer` | entités usuelles |
 | `entitiesAt(world, component, x, y)` | requête positionnelle |
 | `data` | les JSON de `src/data/` chargés (`tiles`, `items`, `plants`, `recipes`, `creatures`, `embark`, `events`) |
@@ -36,6 +36,7 @@ auto_invoke: true
 | `tests/behaviors.test.js` | poursuite, fuite, combat, mort, moral, crise de nerfs |
 | `tests/colony.test.js` | intégration : colonie complète sur carte générée, bataille, boucle de nourriture |
 | `tests/save.test.js` | sauvegarde : aller-retour, objets portés, volatils vs hystérésis, reprise de simulation, réglages du joueur (priorités, objectifs), méta (graine, durée), calendrier d'immigration, migration v1, format futur refusé |
+| `tests/skills.test.js` | progression des aptitudes (J33) : gain de niveau à l'usage + journal, accélération mesurée, spécialiste sans régression, plafond, créature sans aptitudes, interruption, sauvegarde (`addDwarf(world, x, y, { skills: {...} })` pose le composant `skills`) |
 | `tests/seed.test.js` | graine : carte identique à graine égale, partie complète rejouée à l'identique (3000 ticks), graines distinctes → colonies distinctes |
 | `tests/doors.test.js` | portes : marchabilité selon l'allégeance, fabrication en tuile, forteresse étanche |
 | `tests/migrants.test.js` | migrants : conditions d'attractivité, plafond, colonie morte ; contrôle joueur (C12) : accueil fermé, plafond joueur, réouverture, refus pour famine journalisé (`setupColony(terrain, { migrants: true, immigration: {open, cap} })`) |

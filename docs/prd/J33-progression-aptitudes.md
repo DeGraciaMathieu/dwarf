@@ -1,6 +1,6 @@
 # PRD J33 — Progression des aptitudes par l'expérience
 
-**Lot :** J — Profondeur · **Point :** 33 · **Statut :** 🔲 À faire · **Impact / Effort :** Moyen / Moyen
+**Lot :** J — Profondeur · **Point :** 33 · **Statut :** ✅ Fait (XP au tick de progrès ; composant `experience` séparé ; plafond niveau 5, seuils 100/300/700/1400/2500 ; événement `dwarf.leveled-up`) · **Impact / Effort :** Moyen / Moyen
 
 ## Problème
 

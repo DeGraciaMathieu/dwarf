@@ -33,6 +33,7 @@ import { CraftSystem } from './craftSystem.js';
 import { DemolishSystem } from './demolishSystem.js';
 import { FarmSystem } from './farmSystem.js';
 import { FishSystem } from './fishSystem.js';
+import { SkillSystem } from './skillSystem.js';
 import { HostileSystem } from './hostileSystem.js';
 import { CombatSystem } from './combatSystem.js';
 import { InjurySystem } from './injurySystem.js';
@@ -137,6 +138,8 @@ export function registerSystems(world, {
     add(new DemolishSystem(jobBoard, terrain));
     add(new FarmSystem(jobBoard, terrain, farms, plants.mushroom, items.mushroom));
     add(new FishSystem(jobBoard, terrain, fishingSpots, items.fish));
+    // après tous les exécutants : l'XP du tick est convertie en niveaux
+    add(new SkillSystem());
     add(new HostileSystem(terrain));
     add(new CombatSystem(jobBoard, items.corpse));
     add(new InjurySystem(jobBoard, items.corpse));

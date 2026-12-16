@@ -1,6 +1,6 @@
 import { EVENTS } from '../events/events.js';
 import { approach } from './jobMovement.js';
-import { workEffort } from './workEffort.js';
+import { workEffort, gainExperience } from './workEffort.js';
 import { nearestFreeMaterial } from './materials.js';
 
 export class CraftSystem {
@@ -49,6 +49,7 @@ export class CraftSystem {
             return;
         }
         currentJob.progress += workEffort(world, entityId, currentJob.job.type);
+        gainExperience(world, entityId, currentJob.job.type);
         if (currentJob.progress < recipe.craftTicks) {
             return;
         }

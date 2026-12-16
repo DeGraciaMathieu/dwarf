@@ -1,6 +1,6 @@
 import { EVENTS } from '../events/events.js';
 import { approach } from './jobMovement.js';
-import { workEffort } from './workEffort.js';
+import { workEffort, gainExperience } from './workEffort.js';
 import { nearestFreeMaterial } from './materials.js';
 
 const BUILD_TICKS = 8;
@@ -73,6 +73,7 @@ export class BuildSystem {
             return;
         }
         currentJob.progress += workEffort(world, entityId, currentJob.job.type);
+        gainExperience(world, entityId, currentJob.job.type);
         if (currentJob.progress < BUILD_TICKS || this.tileOccupied(world, target)) {
             return;
         }

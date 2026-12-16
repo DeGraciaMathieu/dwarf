@@ -1,6 +1,17 @@
 import { EVENTS } from '../events/events.js';
 
+import { SKILL_TITLES } from '../systems/workEffort.js';
+
 const MAX_LINES = 50;
+
+const SKILL_NAMES = {
+    mining: 'mineur',
+    woodcutting: 'bûcheron',
+    crafting: 'artisan',
+    building: 'bâtisseur',
+    farming: 'cultivateur',
+    fishing: 'pêcheur',
+};
 
 const JOB_LABELS = {
     dig: 'creuser',
@@ -149,6 +160,14 @@ export class EventLog {
         eventBus.on(EVENTS.DWARF_EQUIPPED, ({ entityId, slot }) => {
             const gear = slot === 'weapon' ? 's\'arme' : 'enfile une armure';
             this.append(`${dwarfName(entityId)} ${gear}.`);
+        });
+        eventBus.on(EVENTS.DWARF_LEVELED_UP, ({ entityId, skill, level }) => {
+            // les hauts rangs sont des jalons marquants ; les premiers paliers, du quotidien
+            this.append(
+                `${dwarfName(entityId)} devient ${SKILL_NAMES[skill] ?? skill} ${SKILL_TITLES[level]} (niv. ${level}).`,
+                false,
+                level >= 4
+            );
         });
         eventBus.on(EVENTS.DWARF_ISOLATED_FROM_WATER, ({ entityId }) => {
             this.append(`${dwarfName(entityId)} n'a plus accès à l'eau !`, true, true);

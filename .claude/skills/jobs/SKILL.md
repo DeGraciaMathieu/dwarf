@@ -25,7 +25,7 @@ File partagée (`src/core/jobBoard.js`) + assignation générique (`src/systems/
 - **L'assignation ne connaît aucun type de job.** `JobAssignmentSystem` claim/release sur la seule base de `activity === 'work'` — ne jamais y ajouter de logique spécifique.
 - **L'état durable vit sur le job, pas sur `currentJob`.** `currentJob` disparaît à chaque release (fuite, faim, mort) ; ce qui doit survivre à une interruption (ex. `job.producedId` du meuble déjà fabriqué dans `craftSystem.js`) se stocke sur l'objet job.
 - **Boucle claim/release interdite.** Un job impossible *maintenant* → `markUnreachable`, jamais `release` (sinon le nain le réclame en boucle à chaque tick). `release` = « un autre peut le faire », `markUnreachable` = « personne ne peut, attendre un changement du monde ».
-- **Progression** : `currentJob.progress += workEffort(world, entityId, currentJob.job.type)` (`src/systems/workEffort.js`) — jamais `progress++`. L'effort = malus de moral × bonus d'aptitude (`skills` du nain, catégorie donnée par `SKILL_BY_JOB[type]`), les deux cumulables.
+- **Progression** : `currentJob.progress += workEffort(world, entityId, currentJob.job.type)` suivi de `gainExperience(world, entityId, currentJob.job.type)` (`src/systems/workEffort.js`) — jamais `progress++`. L'effort = malus de moral × bonus d'aptitude (`skills` du nain, catégorie donnée par `SKILL_BY_JOB[type]`), les deux cumulables ; `gainExperience` fait progresser l'aptitude par la pratique (no-op si le type n'a pas de catégorie). Un nouveau type de job qui mérite une aptitude s'ajoute à `SKILL_BY_JOB`.
 - **Déplacement** : via `approach()` de `jobMovement.js`, mode `'adjacent'` pour agir sur une case non praticable (mur, arbre), `'onto'` pour se rendre sur une case.
 
 ## Exemples de référence
@@ -46,7 +46,7 @@ File partagée (`src/core/jobBoard.js`) + assignation générique (`src/systems/
 ## Ajouter un nouveau type de job
 
 1. Créer `src/systems/<type>System.js` : classe avec `update(world, eventBus)` qui itère `world.query('currentJob', 'position')` et filtre `currentJob.job.type === '<type>'`. S'inspirer de `digSystem.js` (simple) ou `buildSystem.js` (avec matériau).
-2. Gérer les trois issues : `unreachable` → `markUnreachable` + `removeComponent(entityId, 'currentJob')` ; progression via `workEffort` ; complétion → `complete` + événement.
+2. Gérer les trois issues : `unreachable` → `markUnreachable` + `removeComponent(entityId, 'currentJob')` ; progression via `workEffort` + `gainExperience` ; complétion → `complete` + événement.
 3. Déclarer l'événement de complétion dans `src/events/events.js` et son message dans `src/ui/eventLog.js`.
 4. Enregistrer le système dans `src/systems/registerSystems.js` (zone des jobs : entre `Dig` et `Farm`).
 5. Le poster : mode dans `src/ui/designation.js` + bouton `data-tool` dans `index.html` (avec `ghost` sur le job si un fantôme doit s'afficher — `renderer.js` le dessine automatiquement), OU auto-post par un système (modèle : `postHaulJobs`, borné et dédupliqué via `hasJobAt`).

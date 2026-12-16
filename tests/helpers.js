@@ -117,6 +117,7 @@ export function addDwarf(world, x, y, overrides = {}) {
         sociability = 0.5,
         temper = 0.5,
         bravery = 0.5,
+        skills = null,
     } = overrides;
     const id = world.createEntity();
     world.addComponent(id, 'identity', { name });
@@ -147,6 +148,9 @@ export function addDwarf(world, x, y, overrides = {}) {
     world.addComponent(id, 'wander', {});
     world.addComponent(id, 'worker', {});
     world.addComponent(id, 'equipment', {});
+    if (skills) {
+        world.addComponent(id, 'skills', { ...skills });
+    }
     return id;
 }
 
