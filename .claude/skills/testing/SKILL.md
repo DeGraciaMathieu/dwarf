@@ -40,6 +40,7 @@ auto_invoke: true
 | `tests/masterwork.test.js` | chef-d'œuvre (H27) : maître forgeron + tirage forcé → épée majorée, fierté ; artisan peu qualifié jamais ; tirage raté ; bière exclue ; chronique + sauvegarde ; migration v2 → v3 de la chronique |
 | `tests/camera.test.js` | caméra (K37) : bornes, petite carte centrée, zoom ancré sous le curseur, niveaux bornés, centrage, redimensionnement |
 | `tests/designationScale.test.js` | désignation : la case visée suit la caméra (taille d'affichage, zoom) |
+| `tests/hunting.test.js` | chasse (G22) : gibier ignoré sans zone et par les gobelins, traque + carcasse, arme qui accélère, bête sortie de zone, proie inaccessible puis atteinte par un pont, découpe à la cuisine (3 viandes + 1 cuir) ou attente sans cuisine, viande mangée et cuisinée, armure de cuir enfilée, faune (harde, renouvellement, hiver, sauvegarde). Options : `setupColony(terrain, { wildlife: true })`, zone `colony.huntingGrounds` |
 | `tests/seed.test.js` | graine : carte identique à graine égale, partie complète rejouée à l'identique (3000 ticks), graines distinctes → colonies distinctes |
 | `tests/doors.test.js` | portes : marchabilité selon l'allégeance, fabrication en tuile, forteresse étanche |
 | `tests/migrants.test.js` | migrants : conditions d'attractivité, plafond, colonie morte ; contrôle joueur (C12) : accueil fermé, plafond joueur, réouverture, refus pour famine journalisé (`setupColony(terrain, { migrants: true, immigration: {open, cap} })`) |

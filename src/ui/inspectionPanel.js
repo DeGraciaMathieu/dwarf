@@ -30,6 +30,7 @@ const JOB_LABELS = {
     fish: 'pêche',
     equip: "s'équipe",
     bury: 'enterre un corps',
+    hunt: 'chasse',
 };
 
 const SKILL_LABELS = {
@@ -49,6 +50,7 @@ const EQUIPMENT_LABELS = {
     '[': 'cotte de mailles',
     ']': 'cotte de plates',
     ')': 'bouclier',
+    '{': 'armure de cuir',
 };
 
 export class InspectionPanel {

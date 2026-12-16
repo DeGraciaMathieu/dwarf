@@ -1,7 +1,7 @@
 import { missingRequirement } from './recipeGate.js';
 
 // objectifs de stock réglables par le joueur (cible 0 = aucune production d'office)
-const OBJECTIVE_RECIPES = ['beer', 'meal', 'sword', 'axe', 'spear', 'mail', 'plate', 'shield'];
+const OBJECTIVE_RECIPES = ['beer', 'meal', 'sword', 'axe', 'spear', 'mail', 'plate', 'shield', 'leatherArmor'];
 
 export function defaultObjectives() {
     return OBJECTIVE_RECIPES.map((recipe) => ({ recipe, target: 0 }));

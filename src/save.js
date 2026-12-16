@@ -48,6 +48,7 @@ const ZONE_KEYS = [
     ['graves', 'graves'],
     ['infirmary', 'infirmary'],
     ['bedrooms', 'bedrooms'],
+    ['huntingGrounds', 'hunting'],
 ];
 
 // `game.settings` (facultatif) : réglages du joueur — `priorities` (objet),

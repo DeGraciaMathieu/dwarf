@@ -24,6 +24,7 @@ const JOB_LABELS = {
     fish: 'pêcher',
     equip: "s'équiper",
     bury: 'enterrer',
+    hunt: 'chasser',
 };
 
 export class EventLog {
@@ -160,6 +161,13 @@ export class EventLog {
         eventBus.on(EVENTS.DWARF_EQUIPPED, ({ entityId, slot }) => {
             const gear = slot === 'weapon' ? 's\'arme' : 'enfile une armure';
             this.append(`${dwarfName(entityId)} ${gear}.`);
+        });
+        eventBus.on(EVENTS.ANIMAL_KILLED, ({ killerId, label }) => {
+            const hunter = world.getComponent(killerId, 'identity');
+            this.append(hunter ? `${hunter.name} a abattu ${label}.` : `${label[0].toUpperCase()}${label.slice(1)} a péri.`);
+        });
+        eventBus.on(EVENTS.WILDLIFE_ARRIVED, ({ label }) => {
+            this.append(`${label[0].toUpperCase()}${label.slice(1)} s'aventure sur vos terres.`);
         });
         eventBus.on(EVENTS.MASTERWORK_CRAFTED, ({ entityId, label }) => {
             this.append(`${dwarfName(entityId)} a façonné un chef-d'œuvre : ${label} !`, false, true);

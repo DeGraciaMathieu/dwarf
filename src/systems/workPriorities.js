@@ -16,6 +16,7 @@ const JOB_CATEGORY = {
     plant: 'food',
     harvest: 'food',
     fish: 'food',
+    hunt: 'food',
     build: 'construction',
     dig: 'resource',
     chop: 'resource',

@@ -3,7 +3,7 @@ import { approach } from './jobMovement.js';
 
 const STOCKPILE_KINDS = {
     food: ['food', 'drink'],
-    materials: ['buildMaterial'],
+    materials: ['buildMaterial', 'leather'],
     pantry: ['food', 'drink'],
 };
 
