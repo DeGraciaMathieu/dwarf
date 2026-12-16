@@ -12,7 +12,7 @@ const embarkConfig = () => ({
 });
 
 // une partie complète (carte, embarquement, vagues, migrants, événements) tirée d'une graine
-function seededGame(seed) {
+function seededGame(seed, { sated = false } = {}) {
     const random = createRandom(seed);
     const terrain = generateTerrain(40, 25, data.tiles, random);
     const colony = setupColony(terrain, {
@@ -26,6 +26,15 @@ function seededGame(seed) {
     const region = largestWalkableRegion(terrain);
     const randomTile = () => region[Math.floor(random() * region.length)];
     populateColony(colony.world, { dwarf: data.creatures.dwarf, items: data.items }, embarkConfig(), randomTile, random);
+    if (sated) {
+        // besoins figés : la colonie vit, travaille, socialise et se bat tout du long
+        for (const id of colony.world.query('worker')) {
+            for (const need of ['hunger', 'thirst', 'fatigue']) {
+                colony.world.getComponent(id, need).rate = 0;
+            }
+        }
+    }
+    colony.random = random;
     return colony;
 }
 
@@ -63,4 +72,26 @@ test('graine : deux graines donnent deux colonies distinctes', () => {
         .map((id) => JSON.stringify(colony.world.getComponent(id, 'position')))
         .join('|');
     assert.notEqual(names(seededGame('urist')), names(seededGame('bofur')));
+});
+
+test('graine : une partie sauvegardée puis rechargée poursuit exactement la même histoire', async () => {
+    const { restoreGame } = await import('../src/save.js');
+    const TOTAL = 1500;
+    const reference = seededGame('dolgrin', { sated: true });
+    reference.run(TOTAL);
+    assert.ok(reference.world.query('worker').length > 0, 'la colonie de référence est vivante');
+    const expected = serializeGame(reference);
+
+    // même départ, sauvegarde en cours de route avec l'état du hasard, rechargement dans
+    // une partie neuve (autre graine : seul l'état restauré doit compter)
+    for (const saveAt of [137, 700, 1111]) {
+        const first = seededGame('dolgrin', { sated: true });
+        first.run(saveAt);
+        const snapshot = JSON.parse(JSON.stringify(serializeGame(first, { rngState: first.random.getState() })));
+        const second = seededGame('autre', { sated: true });
+        const meta = restoreGame(second, snapshot);
+        second.random.setState(meta.rngState);
+        second.run(TOTAL - saveAt);
+        assert.deepEqual(serializeGame(second), expected, `rechargée au tick ${saveAt}`);
+    }
 });
