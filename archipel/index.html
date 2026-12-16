@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#eae7dc">
+    <title>Archipel — Une île à découvrir</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="masthead"><a href="./" class="brand"><span class="brand-icon">⬡</span> archipel<span class="brand-dot">.</span></a><button id="help" class="round-button" aria-label="Lire les règles">?</button></header>
+    <main>
+        <div class="introduction"><p class="eyebrow">UN PETIT MONDE À DÉCOUVRIR</p><h1>L’île vous attend.</h1><p>Un pas, un paysage. Et tout un monde à découvrir.</p></div>
+        <div class="game-layout">
+            <section class="board-panel" aria-label="Votre île">
+                <div class="board-heading"><span><i></i> VOTRE ARCHIPEL</span><span id="placement-count">01 / 37 CASES</span></div>
+                <div class="map-wrap"><svg id="map" viewBox="0 0 680 640" aria-label="Plateau de jeu : touchez une case voisine pour déplacer votre explorateur"></svg><div class="compass" aria-hidden="true">N<span>↑</span></div><div class="sea-label" aria-hidden="true">la mer des possibles</div></div>
+                <div class="board-footer"><span>✧ <span id="board-hint">Touchez une case voisine</span></span><span class="coordinates">01° N · 18° E</span></div>
+            </section>
+            <aside class="play-panel">
+                <div class="score-row"><div><p class="eyebrow">ÎLE EXPLORÉE</p><p class="score"><span id="score">1</span><small>/ 37</small></p></div><span class="score-symbol" aria-hidden="true">✳</span></div>
+                <div class="tile-card"><p class="eyebrow" id="tile-caption">VOUS ÊTES ICI</p><svg id="tile-preview" viewBox="0 0 180 155" aria-hidden="true"></svg><h2 id="tile-name"></h2><p id="tile-description"></p><div class="remaining"><span id="remaining">36 cases à découvrir</span><span>⬡</span></div></div>
+                <p id="feedback" class="feedback" role="status" aria-live="polite">Touchez une case voisine pour découvrir ce qui s’y cache.</p>
+                <button id="place" class="primary" disabled>Choisir une destination <span>↗</span></button>
+                <div class="rule-note"><span>↔</span><p>Suivez les cases voisines.<br><b>Chaque pas</b> révèle un morceau de l’île.</p></div>
+                <button id="new-game" class="text-button">↻ Une nouvelle île</button>
+            </aside>
+        </div>
+        <footer class="page-footer"><span>PRENEZ LE TEMPS D’EXPLORER.</span><span>JEU SOLO · EXPLORATION</span></footer>
+    </main>
+    <dialog id="rules"><button class="round-button close" aria-label="Fermer les règles">×</button><p class="eyebrow">BIENVENUE SUR ARCHIPEL</p><h2>Une île à découvrir.</h2><p>Vous êtes le pion corail au centre de l’île. Touchez une case voisine, puis confirmez pour vous y déplacer. Les cases inconnues révèlent leur terrain à votre arrivée.</p><p>Parcourez les forêts, les villages, les montagnes et les lacs. Tous les terrains sont traversables ; vous pouvez revenir sur vos pas à tout moment.</p><p>Votre objectif : <b>découvrir les 37 cases</b> de cette petite île. Pas de chronomètre : explorez à votre rythme.</p><button class="primary close">C’est parti <span>→</span></button></dialog>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

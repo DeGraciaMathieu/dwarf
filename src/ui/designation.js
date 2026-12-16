@@ -13,7 +13,6 @@ export class DesignationControl {
         graves,
         infirmary,
         bedrooms,
-        tileSize,
         recipes,
         onDwarfClick,
     }) {
@@ -27,7 +26,6 @@ export class DesignationControl {
         this.graves = graves;
         this.infirmary = infirmary;
         this.bedrooms = bedrooms;
-        this.tileSize = tileSize;
         this.recipes = recipes;
         this.onDwarfClick = onDwarfClick;
         this.mode = 'designate';
@@ -63,6 +61,10 @@ export class DesignationControl {
                 toolbar.querySelector('button[data-tool].active')?.classList.remove('active');
                 button.classList.add('active');
                 this.mode = button.dataset.tool;
+                const currentTool = document.getElementById('current-tool');
+                if (currentTool) {
+                    currentTool.textContent = button.textContent.trim();
+                }
             });
         });
 
@@ -71,6 +73,7 @@ export class DesignationControl {
         urgentButton?.addEventListener('click', () => {
             this.urgent = !this.urgent;
             urgentButton.classList.toggle('active', this.urgent);
+            urgentButton.setAttribute('aria-pressed', String(this.urgent));
         });
     }
 
@@ -80,8 +83,8 @@ export class DesignationControl {
 
     tileAt(event) {
         const rect = this.canvas.getBoundingClientRect();
-        const x = Math.floor((event.clientX - rect.left) / this.tileSize);
-        const y = Math.floor((event.clientY - rect.top) / this.tileSize);
+        const x = Math.floor((event.clientX - rect.left) * this.terrain.width / rect.width);
+        const y = Math.floor((event.clientY - rect.top) * this.terrain.height / rect.height);
         if (x < 0 || x >= this.terrain.width || y < 0 || y >= this.terrain.height) {
             return null;
         }

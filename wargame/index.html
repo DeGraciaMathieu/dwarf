@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ece9df">
+    <title>Ligne de crête — Wargame</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="masthead"><a href="./" class="wordmark">LC<span>LIGNE DE CRÊTE</span></a><span class="edition">JEU TACTIQUE <b>№ 01</b></span><button id="sound-toggle" class="sound-toggle" aria-label="Activer les sons" aria-pressed="true">Son : oui</button><button id="help" class="icon-button" aria-label="Règles du jeu">?</button></header>
+    <main>
+        <section class="briefing"><div><p class="eyebrow">SCÉNARIO 01 / LE PASSAGE</p><h1>Tenir le col.</h1><p class="intro">Deux fronts. Un passage. Chaque hexagone compte.</p></div><div class="mission"><span class="objective-mark">⌖</span><p><b>Votre objectif</b><br>Occuper le col à la fin du tour 6.</p><span class="tag">2 JOUEURS · LOCAL</span></div></section>
+        <div class="game-layout">
+            <section class="board-panel" aria-label="Champ de bataille"><div class="board-top"><span><i class="live-dot"></i> <b id="active-side">CORPS NORD</b></span><span id="turn">TOUR 01 / 06</span></div><div class="map-wrap"><svg id="map" viewBox="0 0 620 650" aria-label="Carte tactique hexagonale"></svg><div class="compass" aria-hidden="true">N<br>↑</div></div><div class="map-footer"><span>⚑ Tenir le col à la fin du tour 6</span><span>1 HEX ≈ 500 M <i></i></span></div></section>
+            <aside class="command-panel"><div class="phase-header"><p class="eyebrow">À VOUS DE JOUER</p><h2 id="phase-title">Déplacez vos unités.</h2><div class="phase-track"><span id="move-step" class="current">01 <b>Mouvement</b></span><span id="combat-step">02 <b>Combat</b></span></div></div><div id="orders"></div><div id="feedback" role="status" aria-live="polite"></div><div class="phase-actions"><button id="next" class="primary">Passer au combat <span>→</span></button><p id="phase-note">Chaque unité peut se déplacer une fois.</p></div><details class="terrain-legend"><summary>Lire le terrain <span>+</span></summary><div><p><i class="terrain-swatch plain"></i><b>Plaine</b><span>1 PM · aucun shift</span></p><p><i class="terrain-swatch forest"></i><b>Forêt</b><span>2 PM · −1 colonne</span></p><p><i class="terrain-swatch hill"></i><b>Hauteur</b><span>2 PM · −1 colonne</span></p></div></details><button id="show-table" class="text-button">Table de combat ↗</button></aside>
+        </div>
+        <footer class="page-footer"><span>LA TACTIQUE AVANT LE HASARD.</span><span>HEX & COUNTER / IGO–UGO</span></footer>
+    </main>
+    <dialog id="rules-dialog"><div class="dialog-heading"><p class="eyebrow">MANUEL DE CAMPAGNE</p><button class="close icon-button" aria-label="Fermer">×</button></div><h2>Un col, deux camps.</h2><p>Jouez à deux sur le même appareil. Le Corps Nord joue, puis le Corps Sud : c’est le principe IGO–UGO.</p><h3>01 / Mouvement</h3><p>Touchez un pion de votre camp, puis un hexagone éclairé. Chaque unité dispose de 3 points de mouvement : plaine 1, forêt et hauteur 2. Pas d’empilement ni de passage à travers une unité.</p><h3>02 / Combat</h3><p>Sélectionnez une ou plusieurs unités, puis un ennemi adjacent à toutes. Touchez une unité sélectionnée pour la retirer du groupe. Chaque unité attaque une fois par tour.</p><p>La somme des forces attaquantes est divisée par la force du défenseur. Le rapport est arrondi à la colonne inférieure (bornes 1:2 et 5:1). Un défenseur en forêt ou sur une hauteur décale d’une colonne vers la gauche. Un dé à six faces donne le résultat.</p><h3>Gagner</h3><p>Occupez l’hexagone marqué d’un drapeau à la fin du sixième tour, ou éliminez toutes les unités adverses. Si le col est vide, la partie est nulle.</p><button id="restart" class="secondary">Recommencer la partie</button></dialog>
+    <dialog id="table-dialog"><div class="dialog-heading"><p class="eyebrow">TABLE DE RÉSOLUTION</p><button class="close icon-button" aria-label="Fermer">×</button></div><h2>Le rapport de forces.</h2><p>Colonne = rapport après shift. Ligne = résultat du dé.</p><div id="combat-table"></div><p class="table-key">AL : −1 à chaque attaquant · NE : aucun effet<br>DR : retraite du défenseur · DL : −1 au défenseur<br>DE : défenseur éliminé</p><p>Retraite : un hexagone libre qui n’est adjacent à aucun attaquant, en priorité vers son bord de carte. Si impossible : −1 force. À 0, un pion est éliminé.</p></dialog>
+    <dialog id="handoff"><p class="eyebrow">FIN DU TOUR DE CAMP</p><h2 id="handoff-title"></h2><p>Passez l’appareil à votre adversaire.</p><button id="ready" class="primary">Je suis prêt <span>→</span></button></dialog>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

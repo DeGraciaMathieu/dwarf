@@ -1,6 +1,8 @@
 // rayon (Chebyshev) autour d'un changement de terrain dans lequel un job
 // inaccessible redevient tentable — au-delà, il attend un changement plus proche
 const RESET_RADIUS = 6;
+// poids de l'outil « Urgent » : assez grand pour dominer distance et biais de gauge
+const URGENT_WEIGHT = 1000;
 
 export class JobBoard {
     constructor() {
@@ -11,23 +13,23 @@ export class JobBoard {
         this.jobs.push({ priority: 0, ...job, claimedBy: null, unreachable: false });
     }
 
-    claim(entityId, position) {
+    // `bias(job)` : incitation (générique) fournie par l'appelant — sert au biais de
+    // priorité coloniale ; défaut neutre pour rester agnostique du jeu.
+    claim(entityId, position, bias = () => 0) {
         let best = null;
-        let bestPriority = -Infinity;
-        let bestDistance = Infinity;
+        let bestScore = -Infinity;
         for (const job of this.jobs) {
             if (job.claimedBy !== null || job.unreachable) {
                 continue;
             }
-            const priority = job.priority ?? 0;
             const distance = Math.max(
                 Math.abs(job.target.x - position.x),
                 Math.abs(job.target.y - position.y)
             );
-            // priorité d'abord, distance ensuite
-            if (priority > bestPriority || (priority === bestPriority && distance < bestDistance)) {
-                bestPriority = priority;
-                bestDistance = distance;
+            // score = urgence (override dur) + biais de priorité − distance
+            const score = (job.priority ?? 0) * URGENT_WEIGHT + bias(job) - distance;
+            if (score > bestScore) {
+                bestScore = score;
                 best = job;
             }
         }

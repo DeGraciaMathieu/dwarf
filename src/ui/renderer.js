@@ -1,3 +1,5 @@
+import { drawSprite, drawTerrain } from './pixelArt.js';
+
 export class Renderer {
     constructor(canvas, terrain, jobBoard, stockpiles, farms, fishingSpots, graves, infirmary, bedrooms, tileSize) {
         this.terrain = terrain;
@@ -12,12 +14,24 @@ export class Renderer {
         this.ctx = canvas.getContext('2d');
         canvas.width = terrain.width * tileSize;
         canvas.height = terrain.height * tileSize;
+        this.ctx.imageSmoothingEnabled = false;
+        const frame = canvas.parentElement;
+        this.resizeObserver = new ResizeObserver(() => {
+            const scale = Math.min(frame.clientWidth / canvas.width, frame.clientHeight / canvas.height);
+            canvas.style.width = `${Math.floor(canvas.width * scale)}px`;
+            canvas.style.height = `${Math.floor(canvas.height * scale)}px`;
+        });
+        this.resizeObserver.observe(frame);
     }
 
     render(world) {
         const { ctx, terrain, tileSize } = this;
-        ctx.fillStyle = '#000';
-        ctx.fillRect(0, 0, terrain.width * tileSize, terrain.height * tileSize);
+        for (let y = 0; y < terrain.height; y++) {
+            for (let x = 0; x < terrain.width; x++) {
+                drawTerrain(ctx, terrain.get(x, y), x, y, tileSize);
+            }
+        }
+        ctx.globalAlpha = 0.55;
 
         const stockpileColors = { food: '#3c2a16', materials: '#28321a', pantry: '#2e3410' };
         for (const { x, y, kind } of this.stockpiles.list()) {
@@ -45,6 +59,7 @@ export class Renderer {
             ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
         }
 
+        ctx.globalAlpha = 1;
         ctx.font = `${tileSize - 4}px monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -68,26 +83,24 @@ export class Renderer {
         for (let y = 0; y < terrain.height; y++) {
             for (let x = 0; x < terrain.width; x++) {
                 const index = y * terrain.width + x;
-                const tile = terrain.tileDefinitions[terrain.get(x, y)];
-                const glyph = ghosts.get(index) ?? tile.glyph;
-                ctx.fillStyle = urgent.has(index)
-                    ? '#e85030'
-                    : designated.has(index) || ghosts.has(index)
-                      ? '#e8b830'
-                      : tile.color;
-                ctx.fillText(glyph, x * tileSize + tileSize / 2, y * tileSize + tileSize / 2);
+                const ghost = ghosts.get(index);
+                if (ghost) {
+                    ctx.globalAlpha = 0.65;
+                    drawSprite(ctx, ghost, '#dcb27b', x * tileSize, y * tileSize, tileSize);
+                    ctx.globalAlpha = 1;
+                }
+                if (designated.has(index) || ghost) {
+                    ctx.strokeStyle = urgent.has(index) ? '#ef936d' : '#e6c47f';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(x * tileSize + 0.5, y * tileSize + 0.5, tileSize - 1, tileSize - 1);
+                }
             }
         }
 
         for (const entityId of world.query('position', 'renderable')) {
             const position = world.getComponent(entityId, 'position');
             const renderable = world.getComponent(entityId, 'renderable');
-            ctx.fillStyle = renderable.color;
-            ctx.fillText(
-                renderable.glyph,
-                position.x * tileSize + tileSize / 2,
-                position.y * tileSize + tileSize / 2
-            );
+            drawSprite(ctx, renderable.glyph, renderable.color, position.x * tileSize, position.y * tileSize, tileSize);
         }
 
         ctx.font = `${Math.floor(tileSize / 2)}px monospace`;
